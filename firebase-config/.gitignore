@@ -1,0 +1,17 @@
+# Copy this into the repo root .gitignore
+.env
+.env.*
+!.env.example
+.secret.local
+*.log
+node_modules/
+build/
+.dart_tool/
+.flutter-plugins*
+functions/lib/
+emulator-data/
+coverage/
+*.keystore
+*.jks
+google-services.json.bak
+serviceAccount*.json

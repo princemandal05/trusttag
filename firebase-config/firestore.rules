@@ -1,0 +1,129 @@
+rules_version = '2';
+
+// TrustTag Firestore rules (DRAFT). Deny by default.
+// Writes to business collections happen only in Cloud Functions (Admin SDK bypasses rules).
+// Every rule below has a rules test in functions/test/rules/. Do not loosen without a test.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isRole(r) {
+      return signedIn() && request.auth.token.role == r;
+    }
+    function isAdmin() {
+      return isRole('admin');
+    }
+    function myBusinessId() {
+      return request.auth.token.businessId;
+    }
+
+    // FR-AUTH-04: users can read themselves; only display name and push tokens are client-writable.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'fcmTokens']);
+      allow create, delete: if false;
+    }
+
+    // Retailers need to find verified manufacturers to request authorisation.
+    match /manufacturers/{id} {
+      allow read: if signedIn() && (isAdmin()
+        || resource.data.ownerUid == request.auth.uid
+        || resource.data.status == 'verified');
+      allow write: if false;
+    }
+
+    match /retailers/{id} {
+      allow read: if signedIn() && (isAdmin() || resource.data.ownerUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // FR-AUTHZ: each side reads its own authorisations.
+    match /authorisations/{id} {
+      allow read: if signedIn() && (isAdmin()
+        || resource.data.manufacturerOwnerUid == request.auth.uid
+        || resource.data.retailerOwnerUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Manufacturer-owned catalogue. Retailers and customers use callable functions.
+    match /products/{id} {
+      allow read: if isAdmin() || (isRole('manufacturer') && resource.data.manufacturerId == myBusinessId());
+      allow write: if false;
+    }
+    match /policies/{id} {
+      allow read: if isAdmin() || (isRole('manufacturer') && resource.data.manufacturerId == myBusinessId());
+      allow write: if false;
+    }
+    match /plans/{id} {
+      allow read: if isAdmin() || (isRole('manufacturer') && resource.data.manufacturerId == myBusinessId());
+      allow write: if false;
+    }
+
+    // FR-WAL, FR-ISS: owner, issuing retailer, brand owner, admin may read. Nobody writes from the client.
+    match /warranties/{id} {
+      allow read: if signedIn() && (isAdmin()
+        || resource.data.customerUid == request.auth.uid
+        || (isRole('retailer') && resource.data.retailerId == myBusinessId())
+        || (isRole('manufacturer') && resource.data.manufacturerId == myBusinessId()));
+      allow write: if false;
+    }
+
+    match /renewals/{id} {
+      allow read: if signedIn() && (isAdmin()
+        || resource.data.customerUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /claims/{id} {
+      allow read: if signedIn() && (isAdmin()
+        || resource.data.customerUid == request.auth.uid
+        || (isRole('manufacturer') && resource.data.manufacturerId == myBusinessId()));
+      allow write: if false;
+    }
+
+    match /explanations/{id} {
+      allow read: if signedIn() && (isAdmin()
+        || resource.data.customerUid == request.auth.uid
+        || (isRole('manufacturer') && resource.data.manufacturerId == myBusinessId()));
+      allow write: if false;
+    }
+
+    match /workflowRuns/{id} {
+      allow read: if signedIn() && (isAdmin() || resource.data.actorUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // Users can read their own notifications and mark them read. Nothing else.
+    match /notifications/{id} {
+      allow read: if signedIn() && resource.data.toUid == request.auth.uid;
+      allow update: if signedIn() && resource.data.toUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt']);
+      allow create, delete: if false;
+    }
+
+    match /auditLogs/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /flags/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Server only.
+    match /serialRegistry/{id} {
+      allow read, write: if false;
+    }
+    match /pendingLinks/{id} {
+      allow read, write: if false;
+    }
+
+    // Default deny.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

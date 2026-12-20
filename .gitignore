@@ -1,0 +1,27 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+.secret.local
+*.log
+*.keystore
+*.jks
+google-services.json.bak
+serviceAccount*.json
+
+# Node / Functions
+node_modules/
+functions/lib/
+coverage/
+emulator-data/
+
+# Flutter / Dart
+build/
+.dart_tool/
+.flutter-plugins*
+app/build/
+app/.dart_tool/
+app/.flutter-plugins*
+app/windows/flutter/ephemeral/
+app/android/.gradle/
+app/android/local.properties
