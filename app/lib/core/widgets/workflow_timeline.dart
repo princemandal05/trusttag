@@ -6,7 +6,7 @@ import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import '../utils/formatters.dart';
 
-/// Vertical step trace for an explainable workflow run (`docs/05-DESIGN_THEME.md`).
+/// Vertical step trace card with connector lines and failure highlighting.
 class WorkflowTimeline extends StatelessWidget {
   const WorkflowTimeline({
     super.key,
@@ -19,23 +19,30 @@ class WorkflowTimeline extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
+    final isSuccess = run.outcome == 'success';
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpace.l),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: palette.border,
-          width: AppSizes.borderWidth,
-        ),
-      ),
+      decoration: AppDecorations.card(palette),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              Container(
+                padding: const EdgeInsets.all(AppSpace.xs),
+                decoration: BoxDecoration(
+                  color: isSuccess ? palette.successSoft : palette.dangerSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.input),
+                ),
+                child: Icon(
+                  isSuccess ? Icons.check_rounded : Icons.close_rounded,
+                  size: AppSizes.iconDense,
+                  color: isSuccess ? palette.success : palette.danger,
+                ),
+              ),
+              const SizedBox(width: AppSpace.s),
               Expanded(
                 child: Text(
                   AppStrings.workflowTimelineTitle,
@@ -76,59 +83,76 @@ class _TimelineStepRow extends StatelessWidget {
     final ({IconData icon, Color color, Color background}) spec =
         switch (step.status) {
       WorkflowStepStatus.ok => (
-          icon: Icons.check_circle_outline,
+          icon: Icons.check_circle,
           color: palette.success,
-          background: palette.surface,
+          background: palette.surfaceMuted,
         ),
       WorkflowStepStatus.failed => (
-          icon: Icons.cancel_outlined,
+          icon: Icons.cancel,
           color: palette.danger,
           background: palette.dangerSoft,
         ),
       WorkflowStepStatus.skipped => (
-          icon: Icons.remove_circle_outline,
+          icon: Icons.remove_circle,
           color: palette.textTertiary,
-          background: palette.surface,
+          background: palette.surfaceMuted,
         ),
     };
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: isLast ? 0 : AppSpace.s),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppSpace.s),
-        decoration: BoxDecoration(
-          color: spec.background,
-          borderRadius: BorderRadius.circular(AppRadius.input),
-          border: Border.all(
-            color: step.status == WorkflowStepStatus.failed
-                ? palette.danger
-                : palette.border,
-            width: AppSizes.borderWidth,
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Column(
+            children: [
+              Icon(spec.icon, size: AppSizes.iconDense, color: spec.color),
+              if (!isLast)
+                Expanded(
+                  child: Container(
+                    width: AppSizes.focusBorderWidth,
+                    color: palette.hairline,
+                  ),
+                ),
+            ],
           ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(spec.icon, size: AppSizes.iconDense, color: spec.color),
-            const SizedBox(width: AppSpace.s),
-            Expanded(
-              child: Column(
+          const SizedBox(width: AppSpace.s),
+          Expanded(
+            child: Container(
+              margin: EdgeInsets.only(bottom: isLast ? 0 : AppSpace.s),
+              padding: const EdgeInsets.all(AppSpace.s),
+              decoration: BoxDecoration(
+                color: spec.background,
+                borderRadius: BorderRadius.circular(AppRadius.input),
+                border: Border.all(
+                  color: step.status == WorkflowStepStatus.failed
+                      ? palette.danger
+                      : palette.hairline,
+                  width: AppSizes.borderWidth,
+                ),
+              ),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(step.name, style: AppTypography.label(spec.color)),
-                  const SizedBox(height: AppSpace.xs),
-                  Text(step.detail, style: textTheme.bodyMedium),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(step.name, style: AppTypography.label(spec.color)),
+                        const SizedBox(height: AppSpace.xs),
+                        Text(step.detail, style: textTheme.bodyMedium),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.s),
+                  Text(
+                    Formatters.formatTimeIst(step.at),
+                    style: textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),
-            const SizedBox(width: AppSpace.s),
-            Text(
-              Formatters.formatTimeIst(step.at),
-              style: textTheme.bodySmall,
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
 
-/// Left-aligned empty state with icon, title, explanation, and optional action.
+/// Rounded empty state card with a soft icon halo, copy, and optional pill CTA.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,
@@ -26,26 +26,27 @@ class EmptyState extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpace.l),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: palette.border,
-          width: AppSizes.borderWidth,
-        ),
-      ),
+      padding: const EdgeInsets.all(AppSpace.xl),
+      decoration: AppDecorations.card(palette),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            size: AppSizes.iconDefault,
-            color: palette.textTertiary,
-            semanticLabel: title,
+          Container(
+            width: AppSizes.touchTarget,
+            height: AppSizes.touchTarget,
+            decoration: BoxDecoration(
+              color: palette.surfaceMuted,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              icon,
+              size: AppSizes.iconDefault,
+              color: palette.textSecondary,
+              semanticLabel: title,
+            ),
           ),
-          const SizedBox(height: AppSpace.s),
+          const SizedBox(height: AppSpace.m),
           Text(
             title,
             style: textTheme.titleMedium,

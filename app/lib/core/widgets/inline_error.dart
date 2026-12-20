@@ -4,7 +4,7 @@ import '../strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 
-/// Inline error notice using danger colours, an icon, and an optional retry button.
+/// Rounded inline error notice using danger colours, icon halo, and retry CTA.
 class InlineError extends StatelessWidget {
   const InlineError({
     super.key,
@@ -28,7 +28,7 @@ class InlineError extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpace.m),
         decoration: BoxDecoration(
           color: palette.dangerSoft,
-          borderRadius: BorderRadius.circular(AppRadius.input),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(
             color: palette.danger,
             width: AppSizes.borderWidth,
@@ -37,11 +37,18 @@ class InlineError extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Icon(
-              Icons.error_outline,
-              size: AppSizes.iconDense,
-              color: palette.danger,
-              semanticLabel: AppStrings.errorIconLabel,
+            Container(
+              padding: const EdgeInsets.all(AppSpace.s),
+              decoration: BoxDecoration(
+                color: palette.surface,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.error_outline,
+                size: AppSizes.iconDense,
+                color: palette.danger,
+                semanticLabel: AppStrings.errorIconLabel,
+              ),
             ),
             const SizedBox(width: AppSpace.s),
             Expanded(
@@ -57,8 +64,11 @@ class InlineError extends StatelessWidget {
                 onPressed: onRetry,
                 style: TextButton.styleFrom(
                   foregroundColor: palette.danger,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.s),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
                   minimumSize: const Size(0, AppSizes.buttonDesktopHeight),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
                 ),
                 child: Text(
                   retryLabel,

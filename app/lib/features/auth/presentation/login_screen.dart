@@ -6,9 +6,10 @@ import '../../../core/router/app_router.dart';
 import '../../../core/strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/glass_surface.dart';
 import '../../../core/widgets/inline_error.dart';
 
-/// Multi-role sign-in screen (Customer mobile OTP; Business/Admin email).
+/// Compact claymorphism + glassmorphism multi-role sign-in screen.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -94,167 +95,244 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
     final isCustomer = _selectedRole == UserRole.customer;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(AppStrings.appName),
-        actions: [
-          TextButton(
-            onPressed: () => context.go(AppRoutes.themePreview),
-            child: const Text(AppStrings.openThemePreview),
-          ),
-          IconButton(
-            tooltip: AppStrings.toggleThemeLabel,
-            onPressed: () => ref.read(themeModeProvider.notifier).toggle(),
-            icon: Icon(
-              Theme.of(context).brightness == Brightness.dark
-                  ? Icons.light_mode_outlined
-                  : Icons.dark_mode_outlined,
-              size: AppSizes.iconDefault,
+      body: Stack(
+        children: [
+          Positioned(
+            top: -AppSpace.xxxxl,
+            right: -AppSpace.xxl,
+            child: Container(
+              width: AppSizes.heroOrbLarge,
+              height: AppSizes.heroOrbLarge,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: palette.heroOrbLight,
+              ),
             ),
           ),
-          const SizedBox(width: AppSpace.s),
-        ],
-      ),
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpace.l),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppSizes.formSingleMaxWidth,
+          Positioned(
+            bottom: -AppSpace.xxxl,
+            left: -AppSpace.xl,
+            child: Container(
+              width: AppSizes.heroOrbSmall,
+              height: AppSizes.heroOrbSmall,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: palette.heroOrbTeal,
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _BrandHeader(palette: palette),
-                const SizedBox(height: AppSpace.xl),
-                Text(AppStrings.signInTitle, style: textTheme.headlineMedium),
-                const SizedBox(height: AppSpace.xs),
-                Text(AppStrings.signInSubtitle, style: textTheme.bodyMedium),
-                const SizedBox(height: AppSpace.l),
-                _RolePicker(
-                  selectedRole: _selectedRole,
-                  onSelected: _selectRole,
-                ),
-                const SizedBox(height: AppSpace.l),
-                Material(
-                  color: palette.surface,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                    side: BorderSide(
-                      color: palette.border,
-                      width: AppSizes.borderWidth,
-                    ),
+          ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpace.l),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSizes.formSingleMaxWidth,
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpace.l),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (_errorMessage != null) ...[
-                          InlineError(message: _errorMessage!),
-                          const SizedBox(height: AppSpace.m),
-                        ],
-                        if (isCustomer)
-                          _CustomerAuthFields(
-                            phoneController: _phoneController,
-                            otpController: _otpController,
-                            otpSent: _otpSent,
-                            consentAccepted: _consentAccepted,
-                            onConsentChanged: (v) =>
-                                setState(() => _consentAccepted = v ?? false),
-                            onSubmit: _submitCustomer,
-                          )
-                        else
-                          _BusinessAuthFields(
-                            role: _selectedRole,
-                            emailController: _emailController,
-                            passwordController: _passwordController,
-                            onSubmit: _submitBusiness,
-                          ),
-                        const SizedBox(height: AppSpace.m),
-                        Text(
-                          AppStrings.authDemoNote,
-                          style: textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpace.m),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(AppSpace.m),
-                  decoration: BoxDecoration(
-                    color: palette.infoSoft,
-                    borderRadius: BorderRadius.circular(AppRadius.input),
-                    border: Border.all(
-                      color: palette.border,
-                      width: AppSizes.borderWidth,
-                    ),
-                  ),
-                  child: Row(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
-                        Icons.info_outline,
-                        size: AppSizes.iconDense,
-                        color: palette.info,
+                      _CompactBrandBar(
+                        palette: palette,
+                        isDark: isDark,
+                        onToggleTheme: () =>
+                            ref.read(themeModeProvider.notifier).toggle(),
+                        onOpenPreview: () =>
+                            context.go(AppRoutes.themePreview),
                       ),
-                      const SizedBox(width: AppSpace.s),
-                      Expanded(
-                        child: Text(
-                          AppStrings.mockBannerNotice,
-                          style: AppTypography.bodySmall(palette.info),
+                      const SizedBox(height: AppSpace.m),
+                      Text(
+                        AppStrings.signInTitle,
+                        style: AppTypography.title(palette.textPrimary),
+                      ),
+                      const SizedBox(height: AppSpace.xs),
+                      Text(
+                        AppStrings.signInSubtitle,
+                        style: AppTypography.bodySmall(palette.textSecondary),
+                      ),
+                      const SizedBox(height: AppSpace.m),
+                      _RolePillRow(
+                        selectedRole: _selectedRole,
+                        onSelected: _selectRole,
+                      ),
+                      const SizedBox(height: AppSpace.m),
+                      Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(AppRadius.card),
+                          boxShadow: AppDecorations.softShadow(palette),
+                        ),
+                        child: GlassSurface(
+                          useSurfaceTint: true,
+                          borderRadius: AppRadius.card,
+                          padding: const EdgeInsets.all(AppSpace.l),
+                          child: Material(
+                            color: Colors.transparent,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (_errorMessage != null) ...[
+                                  InlineError(message: _errorMessage!),
+                                  const SizedBox(height: AppSpace.m),
+                                ],
+                                if (isCustomer)
+                                  _CustomerAuthFields(
+                                    phoneController: _phoneController,
+                                    otpController: _otpController,
+                                    otpSent: _otpSent,
+                                    consentAccepted: _consentAccepted,
+                                    onConsentChanged: (v) => setState(
+                                      () => _consentAccepted = v ?? false,
+                                    ),
+                                    onSubmit: _submitCustomer,
+                                  )
+                                else
+                                  _BusinessAuthFields(
+                                    role: _selectedRole,
+                                    emailController: _emailController,
+                                    passwordController: _passwordController,
+                                    onSubmit: _submitBusiness,
+                                  ),
+                                const SizedBox(height: AppSpace.m),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.lock_outline,
+                                      size: AppSizes.iconDense,
+                                      color: palette.textTertiary,
+                                    ),
+                                    const SizedBox(width: AppSpace.xs),
+                                    Expanded(
+                                      child: Text(
+                                        AppStrings.authDemoNote,
+                                        style: textTheme.bodySmall,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpace.m),
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpace.m,
+                            vertical: AppSpace.s,
+                          ),
+                          decoration: BoxDecoration(
+                            color: palette.infoSoft,
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                            border: Border.all(
+                              color: palette.border,
+                              width: AppSizes.borderWidth,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.info_outline,
+                                size: AppSizes.iconDense,
+                                color: palette.info,
+                              ),
+                              const SizedBox(width: AppSpace.xs),
+                              Flexible(
+                                child: Text(
+                                  AppStrings.mockBannerNotice,
+                                  style: AppTypography.chipLabel(palette.info),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
 
-class _BrandHeader extends StatelessWidget {
-  const _BrandHeader({required this.palette});
+class _CompactBrandBar extends StatelessWidget {
+  const _CompactBrandBar({
+    required this.palette,
+    required this.isDark,
+    required this.onToggleTheme,
+    required this.onOpenPreview,
+  });
 
   final AppPalette palette;
+  final bool isDark;
+  final VoidCallback onToggleTheme;
+  final VoidCallback onOpenPreview;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
     return Row(
       children: [
         Container(
-          width: AppSizes.touchTarget,
-          height: AppSizes.touchTarget,
+          width: AppSizes.logoBadgeWidth,
+          height: AppSizes.logoBadgeHeight,
           decoration: BoxDecoration(
-            color: palette.primarySoft,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(
-              color: palette.border,
-              width: AppSizes.borderWidth,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [palette.primaryBright, palette.primary],
             ),
+            borderRadius: BorderRadius.circular(AppSpace.xs),
+            boxShadow: AppDecorations.softShadow(palette),
           ),
-          child: Icon(
-            Icons.verified_user_outlined,
-            size: AppSizes.iconDefault,
-            color: palette.primary,
+          child: const Icon(
+            Icons.verified_user_rounded,
+            color: AppColors.onPrimary,
+            size: AppSizes.skeletonLineHeight,
           ),
         ),
-        const SizedBox(width: AppSpace.m),
+        const SizedBox(width: AppSpace.s),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(AppStrings.appName, style: textTheme.titleLarge),
-              Text(AppStrings.appTagline, style: textTheme.bodySmall),
-            ],
+          child: Text(
+            AppStrings.appName,
+            style: AppTypography.heading(palette.textPrimary),
+          ),
+        ),
+        Container(
+          decoration: AppDecorations.neuTile(palette),
+          child: IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: AppStrings.openThemePreview,
+            onPressed: onOpenPreview,
+            icon: Icon(
+              Icons.palette_outlined,
+              color: palette.textSecondary,
+              size: AppSizes.iconDense,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpace.s),
+        Container(
+          decoration: AppDecorations.neuTile(palette),
+          child: IconButton(
+            visualDensity: VisualDensity.compact,
+            tooltip: AppStrings.toggleThemeLabel,
+            onPressed: onToggleTheme,
+            icon: Icon(
+              isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+              color: palette.textSecondary,
+              size: AppSizes.iconDense,
+            ),
           ),
         ),
       ],
@@ -262,8 +340,8 @@ class _BrandHeader extends StatelessWidget {
   }
 }
 
-class _RolePicker extends StatelessWidget {
-  const _RolePicker({
+class _RolePillRow extends StatelessWidget {
+  const _RolePillRow({
     required this.selectedRole,
     required this.onSelected,
   });
@@ -273,11 +351,24 @@ class _RolePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.palette;
     const roles = [
-      (UserRole.customer, AppStrings.roleCustomer, Icons.account_balance_wallet_outlined),
+      (
+        UserRole.customer,
+        AppStrings.roleCustomer,
+        Icons.account_balance_wallet_outlined
+      ),
       (UserRole.retailer, AppStrings.roleRetailer, Icons.storefront_outlined),
-      (UserRole.manufacturer, AppStrings.roleManufacturer, Icons.factory_outlined),
-      (UserRole.admin, AppStrings.roleAdmin, Icons.admin_panel_settings_outlined),
+      (
+        UserRole.manufacturer,
+        AppStrings.roleManufacturer,
+        Icons.factory_outlined
+      ),
+      (
+        UserRole.admin,
+        AppStrings.roleAdmin,
+        Icons.admin_panel_settings_outlined
+      ),
     ];
 
     return Wrap(
@@ -285,13 +376,68 @@ class _RolePicker extends StatelessWidget {
       runSpacing: AppSpace.s,
       children: [
         for (final item in roles)
-          ChoiceChip(
-            avatar: Icon(item.$3, size: AppSizes.iconDense),
-            label: Text(item.$2),
+          _RolePillTile(
+            label: item.$2,
+            icon: item.$3,
             selected: selectedRole == item.$1,
-            onSelected: (_) => onSelected(item.$1),
+            palette: palette,
+            onTap: () => onSelected(item.$1),
           ),
       ],
+    );
+  }
+}
+
+class _RolePillTile extends StatelessWidget {
+  const _RolePillTile({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.palette,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final AppPalette palette;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = selected ? palette.onPrimary : palette.textPrimary;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      decoration: selected
+          ? AppDecorations.neuSelected(palette)
+          : AppDecorations.neuTile(palette),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.m,
+              vertical: AppSpace.s,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: AppSizes.iconDense, color: fg),
+                const SizedBox(width: AppSpace.xs),
+                Text(
+                  label,
+                  style: AppTypography.chipLabel(fg),
+                  maxLines: 1,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -325,6 +471,7 @@ class _CustomerAuthFields extends StatelessWidget {
           controller: phoneController,
           keyboardType: TextInputType.phone,
           decoration: const InputDecoration(
+            prefixIcon: Icon(Icons.phone_outlined, size: AppSizes.iconDense),
             prefixText: '+91 ',
             hintText: AppStrings.phoneHint,
           ),
@@ -336,17 +483,21 @@ class _CustomerAuthFields extends StatelessWidget {
           TextField(
             controller: otpController,
             keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              prefixIcon: Icon(Icons.pin_outlined, size: AppSizes.iconDense),
+            ),
           ),
         ],
         const SizedBox(height: AppSpace.s),
         CheckboxListTile(
           value: consentAccepted,
           onChanged: onConsentChanged,
+          dense: true,
           contentPadding: EdgeInsets.zero,
           controlAffinity: ListTileControlAffinity.leading,
           title: Text(AppStrings.consentText, style: textTheme.bodySmall),
         ),
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: AppSpace.s),
         SizedBox(
           width: double.infinity,
           height: AppSizes.buttonMobileHeight,
@@ -386,6 +537,9 @@ class _BusinessAuthFields extends StatelessWidget {
         TextField(
           controller: emailController,
           keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(
+            prefixIcon: Icon(Icons.mail_outline, size: AppSizes.iconDense),
+          ),
         ),
         const SizedBox(height: AppSpace.m),
         Text(AppStrings.passwordLabel, style: textTheme.labelLarge),
@@ -393,8 +547,11 @@ class _BusinessAuthFields extends StatelessWidget {
         TextField(
           controller: passwordController,
           obscureText: true,
+          decoration: const InputDecoration(
+            prefixIcon: Icon(Icons.key_outlined, size: AppSizes.iconDense),
+          ),
         ),
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: AppSpace.m),
         SizedBox(
           width: double.infinity,
           height: AppSizes.buttonMobileHeight,

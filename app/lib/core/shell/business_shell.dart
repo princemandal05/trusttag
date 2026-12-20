@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../router/app_router.dart';
 import '../strings.dart';
+import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
+import '../widgets/glass_surface.dart';
 
 class ShellDestination {
   const ShellDestination({
@@ -74,21 +76,57 @@ class _RoleAdaptiveShellState extends ConsumerState<RoleAdaptiveShell> {
     if (width < AppSizes.compactBreakpoint) {
       return Scaffold(
         appBar: AppBar(
-          title: Text(widget.title),
+          title: Row(
+            children: [
+              Container(
+                width: AppSizes.logoBadgeWidth,
+                height: AppSizes.logoBadgeHeight,
+                decoration: BoxDecoration(
+                  color: palette.primary,
+                  borderRadius: BorderRadius.circular(AppSpace.xs),
+                ),
+                child: const Icon(
+                  Icons.verified_user_rounded,
+                  color: AppColors.onPrimary,
+                  size: AppSizes.skeletonLineHeight,
+                ),
+              ),
+              const SizedBox(width: AppSpace.s),
+              Text(
+                widget.title,
+                style: AppTypography.title(palette.textPrimary),
+              ),
+            ],
+          ),
           actions: [themeToggle, signOutButton, const SizedBox(width: AppSpace.xs)],
         ),
         body: current.body,
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: [
-            for (final d in widget.destinations)
-              NavigationDestination(
-                icon: Icon(d.icon),
-                selectedIcon: Icon(d.selectedIcon),
-                label: d.label,
+        bottomNavigationBar: GlassSurface(
+          useSurfaceTint: true,
+          borderRadius: 0,
+          padding: EdgeInsets.zero,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(
+                  color: palette.hairline,
+                  width: AppSizes.borderWidth,
+                ),
               ),
-          ],
+            ),
+            child: NavigationBar(
+              selectedIndex: _index,
+              onDestinationSelected: (i) => setState(() => _index = i),
+              destinations: [
+                for (final d in widget.destinations)
+                  NavigationDestination(
+                    icon: Icon(d.icon),
+                    selectedIcon: Icon(d.selectedIcon),
+                    label: d.label,
+                  ),
+              ],
+            ),
+          ),
         ),
       );
     }
@@ -118,18 +156,21 @@ class _RoleAdaptiveShellState extends ConsumerState<RoleAdaptiveShell> {
                   ),
               ],
             ),
-          VerticalDivider(color: palette.border, width: AppSizes.borderWidth),
+          VerticalDivider(
+            color: palette.hairline,
+            width: AppSizes.borderWidth,
+          ),
           Expanded(
             child: Column(
               children: [
                 Container(
                   height: AppSizes.topBarHeight,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxl),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
                   decoration: BoxDecoration(
-                    color: palette.surface,
+                    color: palette.glassSurface,
                     border: Border(
                       bottom: BorderSide(
-                        color: palette.border,
+                        color: palette.hairline,
                         width: AppSizes.borderWidth,
                       ),
                     ),
@@ -228,7 +269,7 @@ class _DesktopSidebar extends StatelessWidget {
               ),
             ),
           const Spacer(),
-          Divider(color: palette.border, height: AppSizes.borderWidth),
+          Divider(color: palette.hairline, height: AppSizes.borderWidth),
           const SizedBox(height: AppSpace.m),
           Text(accountLabel, style: textTheme.bodySmall),
           const SizedBox(height: AppSpace.s),

@@ -6,10 +6,12 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/explanation_panel.dart';
+import '../../../core/widgets/glass_surface.dart';
 import '../../../data/mock/mock_state.dart';
 import '../../../data/models/trusttag_models.dart';
 
-/// Grounded policy Q&A assistant displaying clause citations and explanations.
+/// Modern grounded AI policy chat with right/left bubbles, sticky input bar,
+/// and collapsible "How this was decided" explanation cards.
 class AssistantScreen extends ConsumerStatefulWidget {
   const AssistantScreen({super.key});
 
@@ -54,84 +56,150 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     final messages = appState.messagesByWarranty[selected.id] ?? const [];
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
-    final isDesktop =
-        MediaQuery.sizeOf(context).width >= AppSizes.compactBreakpoint;
-    final padding = isDesktop ? AppSpace.xxl : AppSpace.l;
 
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: AppSizes.contentMaxWidth),
-        child: ListView(
-          padding: EdgeInsets.all(padding),
+        child: Column(
           children: [
-            Text(AppStrings.assistantTitle, style: textTheme.titleLarge),
-            const SizedBox(height: AppSpace.xs),
-            Text(AppStrings.assistantSubtitle, style: textTheme.bodyMedium),
-            const SizedBox(height: AppSpace.l),
-            DropdownButtonFormField<String>(
-              initialValue: selected.id,
-              decoration: const InputDecoration(
-                labelText: AppStrings.selectWarrantyLabel,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppSpace.l),
+              decoration: BoxDecoration(
+                color: palette.surface,
+                border: Border(
+                  bottom: BorderSide(
+                    color: palette.hairline,
+                    width: AppSizes.borderWidth,
+                  ),
+                ),
               ),
-              items: [
-                for (final w in warranties)
-                  DropdownMenuItem(
-                    value: w.id,
-                    child: Text('${w.brand} ${w.model} (${w.serialDisplay})'),
-                  ),
-              ],
-              onChanged: (value) => setState(() => _selectedWarrantyId = value),
-            ),
-            const SizedBox(height: AppSpace.m),
-            Text(AppStrings.suggestedQuestionsLabel, style: textTheme.bodySmall),
-            const SizedBox(height: AppSpace.xs),
-            Wrap(
-              spacing: AppSpace.s,
-              runSpacing: AppSpace.s,
-              children: [
-                for (final q in _suggestions)
-                  ActionChip(
-                    label: Text(q),
-                    onPressed: () => _sendQuestion(selected, q),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpace.l),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _questionController,
-                    onSubmitted: (v) => _sendQuestion(selected, v),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DropdownButtonFormField<String>(
+                    initialValue: selected.id,
                     decoration: const InputDecoration(
-                      hintText: AppStrings.askPlaceholder,
+                      labelText: AppStrings.selectWarrantyLabel,
+                      prefixIcon: Icon(
+                        Icons.verified_user_outlined,
+                        size: AppSizes.iconDense,
+                      ),
+                    ),
+                    items: [
+                      for (final w in warranties)
+                        DropdownMenuItem(
+                          value: w.id,
+                          child: Text(
+                            '${w.brand} ${w.model} (${w.serialDisplay})',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
+                    onChanged: (value) =>
+                        setState(() => _selectedWarrantyId = value),
+                  ),
+                  const SizedBox(height: AppSpace.s),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (final q in _suggestions) ...[
+                          ActionChip(
+                            label: Text(q),
+                            onPressed: () => _sendQuestion(selected, q),
+                          ),
+                          const SizedBox(width: AppSpace.s),
+                        ],
+                      ],
                     ),
                   ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: messages.isEmpty
+                  ? ListView(
+                      padding: const EdgeInsets.all(AppSpace.l),
+                      children: [
+                        const EmptyState(
+                          icon: Icons.support_agent_outlined,
+                          title: AppStrings.assistantEmptyTitle,
+                          message: AppStrings.assistantEmptyBody,
+                        ),
+                        const SizedBox(height: AppSpace.m),
+                        Text(
+                          AppStrings.advisoryDisclaimer,
+                          style: textTheme.bodySmall,
+                        ),
+                      ],
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(AppSpace.l),
+                      itemCount: messages.length,
+                      itemBuilder: (context, index) => Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpace.m),
+                        child: _ChatBubble(
+                          message: messages[index],
+                          palette: palette,
+                        ),
+                      ),
+                    ),
+            ),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.l,
+                  AppSpace.s,
+                  AppSpace.l,
+                  AppSpace.m,
                 ),
-                const SizedBox(width: AppSpace.s),
-                SizedBox(
-                  height: AppSizes.inputHeight,
-                  child: FilledButton(
-                    onPressed: () =>
-                        _sendQuestion(selected, _questionController.text),
-                    child: const Text(AppStrings.askAction),
+                child: GlassSurface(
+                  useSurfaceTint: true,
+                  borderRadius: AppRadius.card,
+                  padding: const EdgeInsets.all(AppSpace.s),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _questionController,
+                          onSubmitted: (v) => _sendQuestion(selected, v),
+                          decoration: const InputDecoration(
+                            filled: false,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            hintText: AppStrings.askPlaceholder,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppSpace.s),
+                      SizedBox(
+                        width: AppSizes.buttonMobileHeight,
+                        height: AppSizes.buttonMobileHeight,
+                        child: FilledButton(
+                          style: FilledButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.input),
+                            ),
+                          ),
+                          onPressed: () =>
+                              _sendQuestion(selected, _questionController.text),
+                          child: const Icon(
+                            Icons.send_rounded,
+                            size: AppSizes.iconDense,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-            const SizedBox(height: AppSpace.l),
-            if (messages.isEmpty)
-              const EmptyState(
-                icon: Icons.support_agent_outlined,
-                title: AppStrings.assistantEmptyTitle,
-                message: AppStrings.assistantEmptyBody,
-              )
-            else
-              for (final msg in messages.reversed) ...[
-                _MessageCard(message: msg, palette: palette),
-                const SizedBox(height: AppSpace.m),
-              ],
           ],
         ),
       ),
@@ -139,8 +207,8 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   }
 }
 
-class _MessageCard extends StatelessWidget {
-  const _MessageCard({required this.message, required this.palette});
+class _ChatBubble extends StatelessWidget {
+  const _ChatBubble({required this.message, required this.palette});
 
   final AssistantMessage message;
   final AppPalette palette;
@@ -148,73 +216,136 @@ class _MessageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    if (message.isUser) {
+      return Align(
+        alignment: Alignment.centerRight,
+        child: Container(
+          constraints: const BoxConstraints(
+            maxWidth: AppSizes.dialogMaxWidth,
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.l,
+            vertical: AppSpace.m,
+          ),
+          decoration: BoxDecoration(
+            color: palette.primary,
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(AppRadius.card),
+              topRight: Radius.circular(AppRadius.card),
+              bottomLeft: Radius.circular(AppRadius.card),
+              bottomRight: Radius.circular(AppSpace.xs),
+            ),
+          ),
+          child: Text(
+            message.text,
+            style: AppTypography.bodySmall(palette.onPrimary),
+          ),
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(AppSpace.m),
-          decoration: BoxDecoration(
-            color: message.isUser ? palette.primarySoft : palette.surface,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(
-              color: palette.border,
-              width: AppSizes.borderWidth,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: AppSpace.xxl,
+              height: AppSpace.xxl,
+              decoration: BoxDecoration(
+                color: palette.primarySoft,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+              child: Icon(
+                Icons.support_agent_outlined,
+                size: AppSizes.iconDense,
+                color: palette.primary,
+              ),
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    message.isUser ? 'You' : AppStrings.assistantTitle,
-                    style: textTheme.labelLarge,
+            const SizedBox(width: AppSpace.s),
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.all(AppSpace.m),
+                decoration: BoxDecoration(
+                  color: palette.surface,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(AppSpace.xs),
+                    topRight: Radius.circular(AppRadius.card),
+                    bottomLeft: Radius.circular(AppRadius.card),
+                    bottomRight: Radius.circular(AppRadius.card),
                   ),
-                  const SizedBox(width: AppSpace.s),
-                  if (message.refused)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpace.s,
-                        vertical: AppSpace.xs,
+                  border: Border.all(
+                    color: palette.hairline,
+                    width: AppSizes.borderWidth,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (message.refused) ...[
+                      Container(
+                        margin: const EdgeInsets.only(bottom: AppSpace.xs),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.s,
+                          vertical: AppSpace.xs,
+                        ),
+                        decoration: BoxDecoration(
+                          color: palette.warningSoft,
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                        ),
+                        child: Text(
+                          AppStrings.refusedBadge,
+                          style: AppTypography.chipLabel(palette.warning),
+                        ),
                       ),
-                      decoration: BoxDecoration(
-                        color: palette.warningSoft,
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                      ),
-                      child: Text(
-                        AppStrings.refusedBadge,
-                        style: AppTypography.chipLabel(palette.warning),
+                    ],
+                    Text(
+                      message.text,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: palette.textPrimary,
                       ),
                     ),
-                ],
-              ),
-              const SizedBox(height: AppSpace.xs),
-              Text(
-                message.text,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: palette.textPrimary,
-                ),
-              ),
-              if (message.clauseIds.isNotEmpty) ...[
-                const SizedBox(height: AppSpace.s),
-                Wrap(
-                  spacing: AppSpace.xs,
-                  children: [
-                    for (final id in message.clauseIds)
-                      Text(
-                        'Clause $id',
-                        style: AppTypography.mono(palette.primary),
+                    if (message.clauseIds.isNotEmpty) ...[
+                      const SizedBox(height: AppSpace.s),
+                      Wrap(
+                        spacing: AppSpace.xs,
+                        runSpacing: AppSpace.xs,
+                        children: [
+                          for (final id in message.clauseIds)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpace.s,
+                                vertical: AppSpace.xs,
+                              ),
+                              decoration: BoxDecoration(
+                                color: palette.primarySoft,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.pill),
+                              ),
+                              child: Text(
+                                'Clause $id',
+                                style: AppTypography.chipLabel(palette.primary),
+                              ),
+                            ),
+                        ],
                       ),
+                    ],
                   ],
                 ),
-              ],
-            ],
-          ),
+              ),
+            ),
+          ],
         ),
         if (message.explanation != null) ...[
           const SizedBox(height: AppSpace.s),
-          ExplanationPanel(explanation: message.explanation!),
+          Padding(
+            padding: const EdgeInsets.only(left: AppSpace.xxxl - AppSpace.s),
+            child: ExplanationPanel(
+              explanation: message.explanation!,
+              initiallyExpanded: false,
+            ),
+          ),
         ],
       ],
     );

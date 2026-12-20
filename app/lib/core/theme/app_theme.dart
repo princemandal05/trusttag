@@ -143,8 +143,8 @@ class AppTheme {
       surface: palette.surface,
       onSurface: palette.textPrimary,
       onSurfaceVariant: palette.textSecondary,
-      outline: palette.border,
-      outlineVariant: palette.border,
+      outline: palette.hairline,
+      outlineVariant: palette.hairline,
       surfaceContainerLowest: palette.background,
       surfaceContainerLow: palette.background,
       surfaceContainer: palette.surface,
@@ -171,7 +171,7 @@ class AppTheme {
         titleTextStyle: AppTypography.title(palette.textPrimary),
         shape: Border(
           bottom: BorderSide(
-            color: palette.border,
+            color: palette.hairline,
             width: AppSizes.borderWidth,
           ),
         ),
@@ -189,16 +189,16 @@ class AppTheme {
         ),
       ),
       dividerTheme: DividerThemeData(
-        color: palette.border,
+        color: palette.hairline,
         thickness: AppSizes.borderWidth,
         space: AppSizes.borderWidth,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: palette.surface,
+        fillColor: palette.surfaceMuted,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpace.m,
-          vertical: AppSpace.m,
+          vertical: AppSpace.s,
         ),
         labelStyle: AppTypography.label(palette.textSecondary),
         hintStyle: AppTypography.bodySmall(palette.textTertiary),
@@ -206,14 +206,14 @@ class AppTheme {
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.input),
           borderSide: BorderSide(
-            color: palette.border,
+            color: palette.hairline,
             width: AppSizes.borderWidth,
           ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.input),
           borderSide: BorderSide(
-            color: palette.border,
+            color: palette.hairline,
             width: AppSizes.borderWidth,
           ),
         ),
@@ -246,10 +246,10 @@ class AppTheme {
           disabledBackgroundColor: palette.neutralSoft,
           disabledForegroundColor: palette.textTertiary,
           minimumSize: const Size(0, AppSizes.buttonDesktopHeight),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.l),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
           textStyle: AppTypography.label(palette.onPrimary),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.input),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
           elevation: AppSizes.cardElevation,
         ),
@@ -259,16 +259,46 @@ class AppTheme {
           backgroundColor: palette.surface,
           foregroundColor: palette.textPrimary,
           minimumSize: const Size(0, AppSizes.buttonDesktopHeight),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.l),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
           textStyle: AppTypography.label(palette.textPrimary),
           side: BorderSide(
-            color: palette.border,
+            color: palette.hairline,
             width: AppSizes.borderWidth,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.input),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
         ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            color: selected ? palette.textPrimary : palette.textSecondary,
+            size: AppSizes.iconDefault,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return AppTypography.chipLabel(
+            selected ? palette.textPrimary : palette.textSecondary,
+          );
+        }),
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: palette.surfaceMuted,
+        selectedColor: palette.textPrimary,
+        labelStyle: AppTypography.label(palette.textPrimary),
+        secondaryLabelStyle: AppTypography.label(palette.background),
+        side: BorderSide.none,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        showCheckmark: false,
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: palette.surface,
@@ -276,7 +306,7 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.dialog),
           side: BorderSide(
-            color: palette.border,
+            color: palette.hairline,
             width: AppSizes.borderWidth,
           ),
         ),

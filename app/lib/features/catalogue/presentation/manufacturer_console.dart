@@ -60,14 +60,7 @@ class _ManufacturerClaimsTab extends ConsumerWidget {
         for (final c in claims) ...[
           Container(
             padding: const EdgeInsets.all(AppSpace.l),
-            decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(
-                color: palette.border,
-                width: AppSizes.borderWidth,
-              ),
-            ),
+            decoration: AppDecorations.card(palette),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -152,14 +145,7 @@ class _ManufacturerAuthTab extends ConsumerWidget {
         for (final a in auths) ...[
           Container(
             padding: const EdgeInsets.all(AppSpace.l),
-            decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(
-                color: palette.border,
-                width: AppSizes.borderWidth,
-              ),
-            ),
+            decoration: AppDecorations.card(palette),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -246,14 +232,7 @@ class _CatalogueTab extends StatelessWidget {
         for (final p in MockDataset.products) ...[
           Container(
             padding: const EdgeInsets.all(AppSpace.l),
-            decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(
-                color: palette.border,
-                width: AppSizes.borderWidth,
-              ),
-            ),
+            decoration: AppDecorations.card(palette),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -274,14 +253,7 @@ class _CatalogueTab extends StatelessWidget {
         for (final plan in MockDataset.plans) ...[
           Container(
             padding: const EdgeInsets.all(AppSpace.l),
-            decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(
-                color: palette.border,
-                width: AppSizes.borderWidth,
-              ),
-            ),
+            decoration: AppDecorations.card(palette),
             child: Row(
               children: [
                 Expanded(

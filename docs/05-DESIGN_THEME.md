@@ -213,3 +213,14 @@ Build `AppTheme.light()` and `AppTheme.dark()` from these. Set `useMaterial3: tr
 - [ ] No emoji, gradients, glass effects, or decorative shadows.
 - [ ] Copy is plain, short, and uses `strings.dart`.
 - [ ] Keyboard and screen reader basics work on desktop.
+
+## 12. Modern App-Feel Update (2026-12-20)
+To give the Android wallet app a polished, trustworthy fintech/DigiLocker feel while keeping desktop calm and clear:
+- **Hero surfaces:** Deep navy (`#0E2144` to `#2855A3`) hero banners on the Login header, Customer Wallet summary pass, and Warranty Detail digital certificate card.
+- **Depth & radii:** Soft ambient card shadows (`AppDecorations.softShadow`), `16 dp` card radius, `24 dp` hero radius, `12 dp` input/button radius, and tinted surface-muted form inputs.
+- **Brand identity:** Squircle brand monogram badges on issued warranty cards and color-tinted icon boxes for categories and KPI tiles.
+- **Mobile chat & navigation:** Distinct user/assistant chat bubbles, collapsible "How this was decided" explanation panel, and pill-indicator bottom navigation bar.
+- **Morphism layer (performance-safe):** Selective glassmorphism (`GlassSurface`, subtle frosted blur with specular border) on static hero overlays, floating bottom navigation bar, and chat composer; soft dual-shadow neumorphism (`AppDecorations.neuCard`, `AppDecorations.neuPressed`) on raised cards, role tiles, and category tiles. Blur is never stacked inside scrolling list items.
+- **Shady dim pastel palette (2026-12-20):** Low-saturation dusty pastels (`#3D526F` slate blue, `#263244`→`#445873` twilight hero, `#4A7372` dusty sage, `#5F5A82` smoky lavender, `#3E6E58` muted eucalyptus, `#8A6238` dim ochre, `#944B4E` muted rose-clay) over soft mist (`#EAECEF` light / `#14171D` dark) while preserving ≥ 4.5:1 text contrast.
+- **YouTube UI Style (2026-12-20):** Pure `#FFFFFF` (light) / `#0F0F0F` (dark) flat canvas, `#F2F2F2` / `#272727` rounded pill chips & search bar, `#FF0033` brand accent red, `#065FD4` info/link blue, crisp `12 dp` thumbnail-style warranty feed cards with bottom-right dark status badges, circular brand avatars, `1 px` hairline dividers, and a flat docked bottom navigation bar. No blur/morphism orbs or heavy shadows.
+- **Claymorphism + Glassmorphism Compact UI (2026-12-20, active):** Soft cool clay canvas (`#E9EDF5` light / `#11151E` dark), matte gradient clay cards with `1.5 px` light rim (`border`) and dual ambient shadows, `BackdropFilter(sigma: 12)` frosted `GlassSurface` strictly on static chrome (login form card, bottom nav bar, assistant composer — never inside scrolling lists), coral-red (`#E63956`) selected clay pills, `hairline` (`#D5DCE8` / `#2D3548`) structural dividers, compact `Wrap` role pills, fixed `112 dp` card thumbnails, and responsive 1/2/3-column wallet grid (`640`/`1000 px`).

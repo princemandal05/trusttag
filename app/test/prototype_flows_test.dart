@@ -101,7 +101,7 @@ void main() {
         ),
       );
 
-      expect(find.text('AS-123456'), findsOneWidget);
+      expect(find.textContaining('AS-123456'), findsOneWidget);
       expect(find.text(AppStrings.verifyBrand), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

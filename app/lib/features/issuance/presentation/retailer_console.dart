@@ -94,14 +94,7 @@ class _IssueWarrantyTabState extends ConsumerState<_IssueWarrantyTab> {
           children: [
             Container(
               padding: const EdgeInsets.all(AppSpace.l),
-              decoration: BoxDecoration(
-                color: palette.surface,
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                border: Border.all(
-                  color: palette.border,
-                  width: AppSizes.borderWidth,
-                ),
-              ),
+              decoration: AppDecorations.card(palette),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -233,14 +226,7 @@ class _RetailerAuthTab extends ConsumerWidget {
         for (final a in auths) ...[
           Container(
             padding: const EdgeInsets.all(AppSpace.l),
-            decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: BorderRadius.circular(AppRadius.card),
-              border: Border.all(
-                color: palette.border,
-                width: AppSizes.borderWidth,
-              ),
-            ),
+            decoration: AppDecorations.card(palette),
             child: Row(
               children: [
                 Expanded(

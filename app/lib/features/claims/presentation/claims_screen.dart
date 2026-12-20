@@ -11,7 +11,7 @@ import '../../../core/widgets/status_chip.dart';
 import '../../../data/mock/mock_state.dart';
 import '../../../data/models/trusttag_models.dart';
 
-/// Guided claim drafting with explicit confirmation before submission.
+/// Guided claim drafting with advisory checks and collapsible explanations.
 class ClaimsScreen extends ConsumerStatefulWidget {
   const ClaimsScreen({super.key});
 
@@ -83,7 +83,12 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: AppSizes.contentMaxWidth),
         child: ListView(
-          padding: EdgeInsets.all(padding),
+          padding: EdgeInsets.fromLTRB(
+            padding,
+            padding,
+            padding,
+            padding + AppSpace.xxxxl + AppSpace.xl,
+          ),
           children: [
             Text(AppStrings.claimsTitle, style: textTheme.titleLarge),
             const SizedBox(height: AppSpace.xs),
@@ -92,18 +97,32 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(AppSpace.l),
-              decoration: BoxDecoration(
-                color: palette.surface,
-                borderRadius: BorderRadius.circular(AppRadius.card),
-                border: Border.all(
-                  color: palette.border,
-                  width: AppSizes.borderWidth,
-                ),
-              ),
+              decoration: AppDecorations.card(palette),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(AppStrings.newClaimTitle, style: textTheme.titleMedium),
+                  Row(
+                    children: [
+                      Container(
+                        width: AppSpace.xxl,
+                        height: AppSpace.xxl,
+                        decoration: BoxDecoration(
+                          color: palette.primarySoft,
+                          borderRadius: BorderRadius.circular(AppRadius.input),
+                        ),
+                        child: Icon(
+                          Icons.edit_note_rounded,
+                          size: AppSizes.iconDefault,
+                          color: palette.primary,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpace.s),
+                      Text(
+                        AppStrings.newClaimTitle,
+                        style: textTheme.titleMedium,
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: AppSpace.m),
                   DropdownButtonFormField<String>(
                     initialValue: selected.id,
@@ -132,9 +151,13 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpace.m),
-                  FilledButton(
-                    onPressed: () => _buildDraft(selected),
-                    child: const Text(AppStrings.draftClaimAction),
+                  SizedBox(
+                    width: double.infinity,
+                    height: AppSizes.buttonMobileHeight,
+                    child: FilledButton(
+                      onPressed: () => _buildDraft(selected),
+                      child: const Text(AppStrings.draftClaimAction),
+                    ),
                   ),
                 ],
               ),
@@ -145,10 +168,15 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
               const SizedBox(height: AppSpace.s),
               Row(
                 children: [
-                  FilledButton.icon(
-                    onPressed: _submitDraft,
-                    icon: const Icon(Icons.check, size: AppSizes.iconDense),
-                    label: const Text(AppStrings.confirmSubmitClaim),
+                  Expanded(
+                    child: SizedBox(
+                      height: AppSizes.buttonMobileHeight,
+                      child: FilledButton.icon(
+                        onPressed: _submitDraft,
+                        icon: const Icon(Icons.check, size: AppSizes.iconDense),
+                        label: const Text(AppStrings.confirmSubmitClaim),
+                      ),
+                    ),
                   ),
                   const SizedBox(width: AppSpace.s),
                   OutlinedButton(
@@ -170,14 +198,7 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(AppSpace.l),
-                  decoration: BoxDecoration(
-                    color: palette.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.card),
-                    border: Border.all(
-                      color: palette.border,
-                      width: AppSizes.borderWidth,
-                    ),
-                  ),
+                  decoration: AppDecorations.card(palette),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -200,12 +221,12 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
                       const SizedBox(height: AppSpace.s),
                       Text(claim.description, style: textTheme.bodyMedium),
                       const SizedBox(height: AppSpace.s),
-                      Text(
-                        'Advisory category: ${claim.suggestedCategory.name}',
-                        style: textTheme.bodySmall,
-                      ),
+                      _ClaimProgressBar(status: claim.status, palette: palette),
                       const SizedBox(height: AppSpace.m),
-                      ExplanationPanel(explanation: claim.explanation),
+                      ExplanationPanel(
+                        explanation: claim.explanation,
+                        initiallyExpanded: false,
+                      ),
                     ],
                   ),
                 ),
@@ -214,6 +235,51 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ClaimProgressBar extends StatelessWidget {
+  const _ClaimProgressBar({required this.status, required this.palette});
+
+  final ClaimStatus status;
+  final AppPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final step = switch (status) {
+      ClaimStatus.submitted => 1,
+      ClaimStatus.inReview || ClaimStatus.moreInfoNeeded => 2,
+      ClaimStatus.approvedByManufacturer ||
+      ClaimStatus.declinedByManufacturer ||
+      ClaimStatus.closed =>
+        3,
+    };
+    final labels = ['Submitted', 'In review', 'Decision'];
+    return Row(
+      children: [
+        for (var i = 0; i < 3; i++)
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: AppSpace.xs,
+                  margin: EdgeInsets.only(right: i < 2 ? AppSpace.xs : 0),
+                  decoration: BoxDecoration(
+                    color: i < step ? palette.primary : palette.neutralSoft,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                ),
+                const SizedBox(height: AppSpace.xs),
+                Text(
+                  labels[i],
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

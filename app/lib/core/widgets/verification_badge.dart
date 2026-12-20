@@ -72,7 +72,7 @@ class VerificationBadge extends StatelessWidget {
             color: palette.surface,
             borderRadius: BorderRadius.circular(AppRadius.pill),
             border: Border.all(
-              color: palette.border,
+              color: palette.hairline,
               width: AppSizes.borderWidth,
             ),
           ),
@@ -85,11 +85,13 @@ class VerificationBadge extends StatelessWidget {
                 color: spec.color,
               ),
               const SizedBox(width: AppSpace.xs),
-              Text(
-                spec.label,
-                style: AppTypography.chipLabel(spec.color),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              Flexible(
+                child: Text(
+                  spec.label,
+                  style: AppTypography.chipLabel(spec.color),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),

@@ -5,13 +5,14 @@ import '../../../core/strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/glass_surface.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../core/widgets/verification_badge.dart';
 import '../../../data/mock/mock_dataset.dart';
 import '../../../data/mock/mock_state.dart';
 import '../../../data/models/trusttag_models.dart';
 
-/// Detailed view of one warranty with documents, QR preview, renewal, and terms.
+/// Digital warranty certificate detail screen with pass header, QR, and renewal.
 class WarrantyDetailScreen extends ConsumerWidget {
   const WarrantyDetailScreen({
     super.key,
@@ -40,7 +41,7 @@ class WarrantyDetailScreen extends ConsumerWidget {
             : (daysLeft <= 30 ? TrustStatus.expiringSoon : TrustStatus.active);
 
     return Scaffold(
-      appBar: AppBar(title: Text(warranty.model)),
+      appBar: AppBar(title: Text(warranty.brand)),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
@@ -48,14 +49,13 @@ class WarrantyDetailScreen extends ConsumerWidget {
           child: ListView(
             padding: const EdgeInsets.all(AppSpace.l),
             children: [
-              Wrap(
-                spacing: AppSpace.s,
-                runSpacing: AppSpace.s,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  StatusChip(status: chipStatus, daysRemaining: daysLeft),
-                  VerificationBadge(level: warranty.verificationLevel),
-                ],
+              _CertificateHeroCard(
+                warranty: warranty,
+                palette: palette,
+                status: chipStatus,
+                daysLeft: daysLeft,
+                onShowQr: () =>
+                    _showQrDialog(context, warranty, chipStatus, daysLeft),
               ),
               const SizedBox(height: AppSpace.m),
               _DetailCard(
@@ -80,7 +80,11 @@ class WarrantyDetailScreen extends ConsumerWidget {
                     AppStrings.labelWarrantyTerm,
                     '${warranty.warrantyMonths} months',
                   ),
-                  _FactRow(AppStrings.labelQrToken, warranty.qrToken, mono: true),
+                  _FactRow(
+                    AppStrings.labelQrToken,
+                    warranty.qrToken,
+                    mono: true,
+                  ),
                 ],
               ),
               const SizedBox(height: AppSpace.m),
@@ -109,7 +113,9 @@ class WarrantyDetailScreen extends ConsumerWidget {
                         onPressed: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
-                              content: Text('PDF warranty card generated (demo).'),
+                              content: Text(
+                                'PDF warranty card generated (demo).',
+                              ),
                             ),
                           );
                         },
@@ -118,14 +124,6 @@ class WarrantyDetailScreen extends ConsumerWidget {
                           size: AppSizes.iconDense,
                         ),
                         label: const Text(AppStrings.docPdfCard),
-                      ),
-                      FilledButton.icon(
-                        onPressed: () => _showQrDialog(context, warranty, chipStatus, daysLeft),
-                        icon: const Icon(
-                          Icons.qr_code_2_outlined,
-                          size: AppSizes.iconDense,
-                        ),
-                        label: const Text(AppStrings.docQrVerify),
                       ),
                     ],
                   ),
@@ -137,37 +135,52 @@ class WarrantyDetailScreen extends ConsumerWidget {
                   title: AppStrings.sectionRenewals,
                   children: [
                     for (final plan in eligiblePlans) ...[
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(plan.name, style: textTheme.labelLarge),
-                                Text(
-                                  '+${plan.addMonths} months • ${Formatters.formatPaise(plan.pricePaise)}',
-                                  style: textTheme.bodySmall,
-                                ),
-                              ],
+                      Container(
+                        margin: const EdgeInsets.only(bottom: AppSpace.s),
+                        padding: const EdgeInsets.all(AppSpace.m),
+                        decoration: BoxDecoration(
+                          color: palette.surfaceMuted,
+                          borderRadius: BorderRadius.circular(AppRadius.input),
+                          border: Border.all(
+                            color: palette.border,
+                            width: AppSizes.borderWidth,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(plan.name, style: textTheme.labelLarge),
+                                  Text(
+                                    '+${plan.addMonths} months • ${Formatters.formatPaise(plan.pricePaise)}',
+                                    style: textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                          OutlinedButton(
-                            onPressed: () {
-                              ref.read(mockAppProvider.notifier).renewWarranty(
-                                    warrantyId: warranty.id,
-                                    plan: plan,
-                                  );
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(AppStrings.renewSuccessMessage),
-                                ),
-                              );
-                            },
-                            child: const Text(AppStrings.renewAction),
-                          ),
-                        ],
+                            FilledButton(
+                              onPressed: () {
+                                ref
+                                    .read(mockAppProvider.notifier)
+                                    .renewWarranty(
+                                      warrantyId: warranty.id,
+                                      plan: plan,
+                                    );
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      AppStrings.renewSuccessMessage,
+                                    ),
+                                  ),
+                                );
+                              },
+                              child: const Text(AppStrings.renewAction),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: AppSpace.s),
                     ],
                   ],
                 ),
@@ -251,7 +264,7 @@ class WarrantyDetailScreen extends ConsumerWidget {
               child: Container(
                 padding: const EdgeInsets.all(AppSpace.l),
                 decoration: BoxDecoration(
-                  color: palette.background,
+                  color: palette.surfaceMuted,
                   borderRadius: BorderRadius.circular(AppRadius.card),
                   border: Border.all(
                     color: palette.border,
@@ -301,6 +314,106 @@ class WarrantyDetailScreen extends ConsumerWidget {
   }
 }
 
+class _CertificateHeroCard extends StatelessWidget {
+  const _CertificateHeroCard({
+    required this.warranty,
+    required this.palette,
+    required this.status,
+    required this.daysLeft,
+    required this.onShowQr,
+  });
+
+  final WarrantyRecord warranty;
+  final AppPalette palette;
+  final TrustStatus status;
+  final int daysLeft;
+  final VoidCallback onShowQr;
+
+  @override
+  Widget build(BuildContext context) {
+    final initial = warranty.brand.isNotEmpty
+        ? warranty.brand.substring(0, 1).toUpperCase()
+        : 'T';
+    return HeroBackdrop(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              GlassSurface(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.m,
+                  vertical: AppSpace.s,
+                ),
+                borderRadius: AppRadius.input,
+                child: Text(
+                  initial,
+                  style: AppTypography.title(AppColors.onPrimary),
+                ),
+              ),
+              const SizedBox(width: AppSpace.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      warranty.model,
+                      style: AppTypography.heading(AppColors.onPrimary),
+                    ),
+                    Text(
+                      '${warranty.brand} • ${warranty.retailerName}',
+                      style: AppTypography.bodySmall(palette.heroSubtext),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.m),
+          Wrap(
+            spacing: AppSpace.s,
+            runSpacing: AppSpace.s,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              StatusChip(status: status, daysRemaining: daysLeft),
+              VerificationBadge(level: warranty.verificationLevel),
+            ],
+          ),
+          const SizedBox(height: AppSpace.l),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppStrings.labelExpires,
+                      style: AppTypography.caption(palette.heroSubtext),
+                    ),
+                    Text(
+                      Formatters.formatIndiaDate(warranty.expiresOn),
+                      style: AppTypography.title(AppColors.onPrimary),
+                    ),
+                  ],
+                ),
+              ),
+              FilledButton.icon(
+                onPressed: onShowQr,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.surface,
+                  foregroundColor: AppColors.primaryDeep,
+                ),
+                icon: const Icon(Icons.qr_code_2, size: AppSizes.iconDense),
+                label: const Text('QR pass'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _DetailCard extends StatelessWidget {
   const _DetailCard({required this.title, required this.children});
 
@@ -313,14 +426,7 @@ class _DetailCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpace.l),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: palette.border,
-          width: AppSizes.borderWidth,
-        ),
-      ),
+      decoration: AppDecorations.card(palette),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

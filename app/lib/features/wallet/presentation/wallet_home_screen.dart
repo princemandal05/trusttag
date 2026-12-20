@@ -2,19 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/strings.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/metric_tile.dart';
 import '../../../core/widgets/warranty_card.dart';
 import '../../../data/mock/mock_dataset.dart';
 import '../../../data/mock/mock_state.dart';
 import '../../../data/models/trusttag_models.dart';
 import 'warranty_detail_screen.dart';
 
-enum _WalletFilter { all, active, expiringSoon, expired }
-
-/// DigiLocker-inspired digital warranty wallet home for customers.
+/// Compact claymorphism + glassmorphism warranty wallet home screen
+/// with pill search, animated filter chips, and responsive 1/2/3-column grid.
 class WalletHomeScreen extends ConsumerStatefulWidget {
   const WalletHomeScreen({super.key});
 
@@ -24,8 +23,7 @@ class WalletHomeScreen extends ConsumerStatefulWidget {
 
 class _WalletHomeScreenState extends ConsumerState<WalletHomeScreen> {
   final _searchController = TextEditingController();
-  _WalletFilter _filter = _WalletFilter.all;
-  String? _selectedCategory;
+  String _activeChip = 'all';
 
   @override
   void dispose() {
@@ -40,16 +38,14 @@ class _WalletHomeScreenState extends ConsumerState<WalletHomeScreen> {
       final isExpired = w.status == StoredWarrantyStatus.expired || days < 0;
       final isExpiring = !isExpired && days <= 30;
 
-      final matchesFilter = switch (_filter) {
-        _WalletFilter.all => true,
-        _WalletFilter.active => !isExpired,
-        _WalletFilter.expiringSoon => isExpiring,
-        _WalletFilter.expired => isExpired,
+      final matchesChip = switch (_activeChip) {
+        'all' => true,
+        'active' => !isExpired,
+        'expiring' => isExpiring,
+        'expired' => isExpired,
+        _ => w.category == _activeChip,
       };
-      if (!matchesFilter) return false;
-      if (_selectedCategory != null && w.category != _selectedCategory) {
-        return false;
-      }
+      if (!matchesChip) return false;
       if (query.isEmpty) return true;
       return w.brand.toLowerCase().contains(query) ||
           w.model.toLowerCase().contains(query) ||
@@ -67,171 +63,107 @@ class _WalletHomeScreenState extends ConsumerState<WalletHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final appState = ref.watch(mockAppProvider);
-    final textTheme = Theme.of(context).textTheme;
     final palette = context.palette;
-    final isDesktop =
-        MediaQuery.sizeOf(context).width >= AppSizes.compactBreakpoint;
-    final padding = isDesktop ? AppSpace.xxl : AppSpace.l;
-
+    final textTheme = Theme.of(context).textTheme;
     final allWarranties = appState.warranties;
-    final activeCount = allWarranties
-        .where((w) =>
-            w.status != StoredWarrantyStatus.expired &&
-            Formatters.daysUntil(w.expiresOn, mockNowUtc) >= 0)
-        .length;
-    final expiringCount = allWarranties
-        .where((w) {
-          final days = Formatters.daysUntil(w.expiresOn, mockNowUtc);
-          return w.status != StoredWarrantyStatus.expired &&
-              days >= 0 &&
-              days <= 30;
-        })
-        .length;
     final filtered = _applyFilters(allWarranties);
+
+    const chips = [
+      ('all', AppStrings.filterAll),
+      ('active', AppStrings.filterActive),
+      ('expiring', AppStrings.filterExpiring),
+      ('expired', AppStrings.filterExpired),
+      ('washing_machine', 'Washing'),
+      ('television', 'TV'),
+      ('laptop', 'Laptop'),
+      ('refrigerator', 'Fridge'),
+    ];
 
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: AppSizes.contentMaxWidth),
         child: ListView(
-          padding: EdgeInsets.all(padding),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.l,
+            vertical: AppSpace.m,
+          ),
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(AppStrings.walletGreeting, style: textTheme.titleLarge),
-                      const SizedBox(height: AppSpace.xs),
-                      Text(
-                        AppStrings.walletSubtitle,
-                        style: textTheme.bodyMedium,
+                  child: Container(
+                    height: AppSizes.inputHeight,
+                    decoration: AppDecorations.neuTile(palette),
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: (_) => setState(() {}),
+                      decoration: InputDecoration(
+                        filled: false,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppSpace.m,
+                          vertical: AppSpace.s,
+                        ),
+                        prefixIcon: Icon(
+                          Icons.search_rounded,
+                          color: palette.textSecondary,
+                          size: AppSizes.iconDense,
+                        ),
+                        hintText: AppStrings.searchWarrantiesHint,
                       ),
-                    ],
+                    ),
                   ),
                 ),
                 const SizedBox(width: AppSpace.s),
                 FilledButton.icon(
                   onPressed: _openAddWarrantyDialog,
+                  style: FilledButton.styleFrom(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    minimumSize: const Size(0, AppSizes.buttonDesktopHeight),
+                  ),
                   icon: const Icon(Icons.add, size: AppSizes.iconDense),
-                  label: const Text(AppStrings.addWarrantyAction),
+                  label: const Text('Add'),
                 ),
               ],
+            ),
+            const SizedBox(height: AppSpace.m),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (final chip in chips) ...[
+                    _ClayChip(
+                      label: chip.$2,
+                      selected: _activeChip == chip.$1,
+                      palette: palette,
+                      onTap: () => setState(() => _activeChip = chip.$1),
+                    ),
+                    const SizedBox(width: AppSpace.s),
+                  ],
+                ],
+              ),
             ),
             const SizedBox(height: AppSpace.l),
             Row(
               children: [
                 Expanded(
-                  child: MetricTile(
-                    label: AppStrings.filterActive,
-                    value: '$activeCount',
-                    icon: Icons.verified_user_outlined,
-                    accentColor: palette.success,
+                  child: Text(
+                    AppStrings.walletGreeting,
+                    style: textTheme.titleMedium,
                   ),
                 ),
-                const SizedBox(width: AppSpace.s),
-                Expanded(
-                  child: MetricTile(
-                    label: AppStrings.filterExpiring,
-                    value: '$expiringCount',
-                    icon: Icons.schedule_outlined,
-                    accentColor: palette.warning,
-                  ),
-                ),
-                const SizedBox(width: AppSpace.s),
-                Expanded(
-                  child: MetricTile(
-                    label: AppStrings.navClaims,
-                    value: '${appState.claims.length}',
-                    icon: Icons.assignment_outlined,
-                    accentColor: palette.info,
-                  ),
+                Text(
+                  '${filtered.length} warranties',
+                  style: textTheme.bodySmall,
                 ),
               ],
             ),
-            const SizedBox(height: AppSpace.l),
-            TextField(
-              controller: _searchController,
-              onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.search, size: AppSizes.iconDense),
-                hintText: AppStrings.searchWarrantiesHint,
-              ),
-            ),
             const SizedBox(height: AppSpace.m),
-            Wrap(
-              spacing: AppSpace.s,
-              runSpacing: AppSpace.s,
-              children: [
-                for (final f in _WalletFilter.values)
-                  ChoiceChip(
-                    label: Text(
-                      switch (f) {
-                        _WalletFilter.all => AppStrings.filterAll,
-                        _WalletFilter.active => AppStrings.filterActive,
-                        _WalletFilter.expiringSoon => AppStrings.filterExpiring,
-                        _WalletFilter.expired => AppStrings.filterExpired,
-                      },
-                    ),
-                    selected: _filter == f,
-                    onSelected: (_) => setState(() => _filter = f),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpace.m),
-            Text(AppStrings.categoriesHeading, style: textTheme.labelLarge),
-            const SizedBox(height: AppSpace.xs),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _CategoryPill(
-                    label: AppStrings.filterAll,
-                    icon: Icons.apps_outlined,
-                    selected: _selectedCategory == null,
-                    onTap: () => setState(() => _selectedCategory = null),
-                  ),
-                  const SizedBox(width: AppSpace.s),
-                  _CategoryPill(
-                    label: 'Washing',
-                    icon: Icons.local_laundry_service_outlined,
-                    selected: _selectedCategory == 'washing_machine',
-                    onTap: () =>
-                        setState(() => _selectedCategory = 'washing_machine'),
-                  ),
-                  const SizedBox(width: AppSpace.s),
-                  _CategoryPill(
-                    label: 'TV',
-                    icon: Icons.tv_outlined,
-                    selected: _selectedCategory == 'television',
-                    onTap: () => setState(() => _selectedCategory = 'television'),
-                  ),
-                  const SizedBox(width: AppSpace.s),
-                  _CategoryPill(
-                    label: 'Laptop',
-                    icon: Icons.laptop_outlined,
-                    selected: _selectedCategory == 'laptop',
-                    onTap: () => setState(() => _selectedCategory = 'laptop'),
-                  ),
-                  const SizedBox(width: AppSpace.s),
-                  _CategoryPill(
-                    label: 'Fridge',
-                    icon: Icons.kitchen_outlined,
-                    selected: _selectedCategory == 'refrigerator',
-                    onTap: () =>
-                        setState(() => _selectedCategory = 'refrigerator'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpace.l),
-            Text(
-              AppStrings.issuedDocumentsHeading,
-              style: textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpace.s),
             if (filtered.isEmpty)
               EmptyState(
                 icon: Icons.inventory_2_outlined,
@@ -241,21 +173,41 @@ class _WalletHomeScreenState extends ConsumerState<WalletHomeScreen> {
                 onAction: _openAddWarrantyDialog,
               )
             else
-              for (final warranty in filtered) ...[
-                WarrantyCard(
-                  warranty: warranty,
-                  now: mockNowUtc,
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            WarrantyDetailScreen(warrantyId: warranty.id),
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: AppSpace.m),
-              ],
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth;
+                  final int columns = width >= AppSizes.threeColBreakpoint
+                      ? 3
+                      : (width >= AppSizes.twoColBreakpoint ? 2 : 1);
+                  const double gap = AppSpace.l;
+                  final double cardWidth =
+                      (width - gap * (columns - 1)) / columns;
+
+                  return Wrap(
+                    spacing: gap,
+                    runSpacing: gap,
+                    children: [
+                      for (final warranty in filtered)
+                        SizedBox(
+                          width: cardWidth,
+                          child: WarrantyCard(
+                            warranty: warranty,
+                            now: mockNowUtc,
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => WarrantyDetailScreen(
+                                    warrantyId: warranty.id,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
           ],
         ),
       ),
@@ -263,54 +215,45 @@ class _WalletHomeScreenState extends ConsumerState<WalletHomeScreen> {
   }
 }
 
-class _CategoryPill extends StatelessWidget {
-  const _CategoryPill({
+class _ClayChip extends StatelessWidget {
+  const _ClayChip({
     required this.label,
-    required this.icon,
     required this.selected,
+    required this.palette,
     required this.onTap,
   });
 
   final String label;
-  final IconData icon;
   final bool selected;
+  final AppPalette palette;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.palette;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.m,
-          vertical: AppSpace.s,
-        ),
-        decoration: BoxDecoration(
-          color: selected ? palette.primarySoft : palette.surface,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(
-            color: selected ? palette.primary : palette.border,
-            width: AppSizes.borderWidth,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: AppSizes.iconDense,
-              color: selected ? palette.primary : palette.textSecondary,
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      decoration: selected
+          ? AppDecorations.neuSelected(palette)
+          : AppDecorations.neuTile(palette),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.m,
+              vertical: AppSpace.s,
             ),
-            const SizedBox(width: AppSpace.xs),
-            Text(
+            child: Text(
               label,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: selected ? palette.primary : palette.textPrimary,
-                  ),
+              style: AppTypography.chipLabel(
+                selected ? palette.onPrimary : palette.textPrimary,
+              ),
             ),
-          ],
+          ),
         ),
       ),
     );
