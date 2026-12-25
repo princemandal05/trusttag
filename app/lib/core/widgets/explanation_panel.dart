@@ -111,7 +111,7 @@ class _ExplanationPanelState extends State<ExplanationPanel> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Divider(color: palette.hairline, height: AppSizes.borderWidth),
+                  Divider(color: palette.border, height: AppSizes.borderWidth),
                   if (explanation.advisory) ...[
                     const SizedBox(height: AppSpace.s),
                     Text(
@@ -158,7 +158,7 @@ class _ExplanationPanelState extends State<ExplanationPanel> {
                             color: palette.surfaceMuted,
                             borderRadius: BorderRadius.circular(AppRadius.input),
                             border: Border.all(
-                              color: palette.hairline,
+                              color: palette.border,
                               width: AppSizes.borderWidth,
                             ),
                           ),

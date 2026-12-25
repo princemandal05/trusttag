@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/strings.dart';
@@ -24,14 +25,9 @@ class WarrantyDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(mockAppProvider);
-    final warranty = state.warranties.firstWhere(
-      (w) => w.id == warrantyId,
-      orElse: () => state.warranties.first,
-    );
+    final warranty = state.warrantiesById[warrantyId] ?? state.warranties.first;
     final policy = MockDataset.policyById(warranty.policyId);
-    final eligiblePlans = MockDataset.plans
-        .where((p) => p.category == warranty.category)
-        .toList();
+    final eligiblePlans = state.plansByCategory[warranty.category] ?? const [];
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
     final daysLeft = Formatters.daysUntil(warranty.expiresOn, mockNowUtc);
@@ -96,13 +92,7 @@ class WarrantyDetailScreen extends ConsumerWidget {
                     runSpacing: AppSpace.s,
                     children: [
                       OutlinedButton.icon(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Invoice preview (demo mode).'),
-                            ),
-                          );
-                        },
+                        onPressed: () => _showInvoiceDialog(context, warranty),
                         icon: const Icon(
                           Icons.receipt_long_outlined,
                           size: AppSizes.iconDense,
@@ -110,21 +100,43 @@ class WarrantyDetailScreen extends ConsumerWidget {
                         label: const Text(AppStrings.docInvoice),
                       ),
                       OutlinedButton.icon(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'PDF warranty card generated (demo).',
-                              ),
-                            ),
-                          );
-                        },
+                        onPressed: () => _showPdfCardDialog(
+                          context,
+                          warranty,
+                          chipStatus,
+                          daysLeft,
+                        ),
                         icon: const Icon(
                           Icons.picture_as_pdf_outlined,
                           size: AppSizes.iconDense,
                         ),
                         label: const Text(AppStrings.docPdfCard),
                       ),
+                      if (warranty.verificationLevel ==
+                          VerificationLevel.customerUploaded)
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: palette.danger,
+                          ),
+                          onPressed: () {
+                            ref
+                                .read(mockAppProvider.notifier)
+                                .deleteWarranty(warranty.id);
+                            Navigator.of(context).pop();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  AppStrings.warrantyRemovedMessage,
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(
+                            Icons.delete_outline,
+                            size: AppSizes.iconDense,
+                          ),
+                          label: const Text(AppStrings.deleteWarrantyAction),
+                        ),
                     ],
                   ),
                 ],
@@ -304,6 +316,115 @@ class WarrantyDetailScreen extends ConsumerWidget {
           ],
         ),
         actions: [
+          FilledButton.icon(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: warranty.qrToken));
+              if (!dialogContext.mounted) return;
+              Navigator.of(dialogContext).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text(AppStrings.copiedMessage)),
+              );
+            },
+            icon: const Icon(Icons.copy_rounded, size: AppSizes.iconDense),
+            label: const Text(AppStrings.copyAction),
+          ),
+          OutlinedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text(AppStrings.close),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showInvoiceDialog(BuildContext context, WarrantyRecord warranty) {
+    final invoiceNo = 'INV-${warranty.id.toUpperCase()}';
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(AppStrings.invoicePreviewTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _FactRow('Invoice no.', invoiceNo, mono: true),
+            _FactRow('Seller', warranty.retailerName),
+            _FactRow('Product', '${warranty.brand} ${warranty.model}'),
+            _FactRow(AppStrings.labelSerial, warranty.serialDisplay, mono: true),
+            _FactRow(
+              AppStrings.labelPurchased,
+              Formatters.formatIndiaDate(warranty.purchaseOn),
+            ),
+            _FactRow(
+              AppStrings.labelWarrantyTerm,
+              '${warranty.warrantyMonths} months',
+            ),
+            _FactRow('Verification', warranty.verificationLevel.name),
+          ],
+        ),
+        actions: [
+          FilledButton.icon(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: invoiceNo));
+              if (!dialogContext.mounted) return;
+              Navigator.of(dialogContext).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text(AppStrings.copiedMessage)),
+              );
+            },
+            icon: const Icon(Icons.copy_rounded, size: AppSizes.iconDense),
+            label: const Text(AppStrings.copyAction),
+          ),
+          OutlinedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text(AppStrings.close),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showPdfCardDialog(
+    BuildContext context,
+    WarrantyRecord warranty,
+    TrustStatus status,
+    int daysLeft,
+  ) {
+    final summary =
+        'TrustTag Warranty Card\n${warranty.brand} ${warranty.model}\nSerial: ${warranty.serialDisplay}\nExpires: ${Formatters.formatIndiaDate(warranty.expiresOn)}\nQR Token: ${warranty.qrToken}';
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(AppStrings.pdfCardPreviewTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _FactRow('Brand', warranty.brand),
+            _FactRow('Model', warranty.model),
+            _FactRow(AppStrings.labelSerial, warranty.serialDisplay, mono: true),
+            _FactRow(
+              AppStrings.labelExpires,
+              Formatters.formatIndiaDate(warranty.expiresOn),
+            ),
+            _FactRow(AppStrings.labelQrToken, warranty.qrToken, mono: true),
+            const SizedBox(height: AppSpace.s),
+            StatusChip(status: status, daysRemaining: daysLeft),
+          ],
+        ),
+        actions: [
+          FilledButton.icon(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: summary));
+              if (!dialogContext.mounted) return;
+              Navigator.of(dialogContext).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text(AppStrings.copiedMessage)),
+              );
+            },
+            icon: const Icon(Icons.copy_rounded, size: AppSizes.iconDense),
+            label: const Text(AppStrings.copyAction),
+          ),
           OutlinedButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: const Text(AppStrings.close),
@@ -452,22 +573,37 @@ class _FactRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.s),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: AppSizes.skeletonTitleWidth,
-            child: Text(label, style: textTheme.bodySmall),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: mono
-                  ? AppTypography.mono(palette.textPrimary)
-                  : textTheme.bodyMedium?.copyWith(color: palette.textPrimary),
-            ),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < AppSizes.dialogMaxWidth;
+          final labelWidget = Text(label, style: textTheme.bodySmall);
+          final valueWidget = Text(
+            value,
+            style: mono
+                ? AppTypography.mono(palette.textPrimary)
+                : textTheme.bodyMedium?.copyWith(color: palette.textPrimary),
+          );
+          if (isNarrow) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                labelWidget,
+                const SizedBox(height: AppSpace.xs),
+                valueWidget,
+              ],
+            );
+          }
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: AppSizes.skeletonTitleWidth,
+                child: labelWidget,
+              ),
+              Expanded(child: valueWidget),
+            ],
+          );
+        },
       ),
     );
   }

@@ -49,10 +49,18 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   Widget build(BuildContext context) {
     final appState = ref.watch(mockAppProvider);
     final warranties = appState.warranties;
-    final selected = warranties.firstWhere(
-      (w) => w.id == _selectedWarrantyId,
-      orElse: () => warranties.first,
-    );
+    if (warranties.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(AppSpace.l),
+        child: EmptyState(
+          icon: Icons.support_agent_outlined,
+          title: AppStrings.noWarrantiesForAssistantTitle,
+          message: AppStrings.noWarrantiesForAssistantBody,
+        ),
+      );
+    }
+    final selected =
+        appState.warrantiesById[_selectedWarrantyId] ?? warranties.first;
     final messages = appState.messagesByWarranty[selected.id] ?? const [];
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
@@ -70,7 +78,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                 color: palette.surface,
                 border: Border(
                   bottom: BorderSide(
-                    color: palette.hairline,
+                    color: palette.border,
                     width: AppSizes.borderWidth,
                   ),
                 ),
@@ -78,27 +86,54 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  DropdownButtonFormField<String>(
-                    initialValue: selected.id,
-                    decoration: const InputDecoration(
-                      labelText: AppStrings.selectWarrantyLabel,
-                      prefixIcon: Icon(
-                        Icons.verified_user_outlined,
-                        size: AppSizes.iconDense,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DropdownButtonFormField<String>(
+                          initialValue: selected.id,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: AppStrings.selectWarrantyLabel,
+                            prefixIcon: Icon(
+                              Icons.verified_user_outlined,
+                              size: AppSizes.iconDense,
+                            ),
+                          ),
+                          items: [
+                            for (final w in warranties)
+                              DropdownMenuItem(
+                                value: w.id,
+                                child: Text(
+                                  '${w.brand} ${w.model} (${w.serialDisplay})',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                          ],
+                          onChanged: (value) =>
+                              setState(() => _selectedWarrantyId = value),
+                        ),
                       ),
-                    ),
-                    items: [
-                      for (final w in warranties)
-                        DropdownMenuItem(
-                          value: w.id,
-                          child: Text(
-                            '${w.brand} ${w.model} (${w.serialDisplay})',
-                            overflow: TextOverflow.ellipsis,
+                      const SizedBox(width: AppSpace.s),
+                      Visibility(
+                        visible: messages.isNotEmpty,
+                        maintainSize: true,
+                        maintainAnimation: true,
+                        maintainState: true,
+                        child: IconButton(
+                          tooltip: AppStrings.clearChatAction,
+                          onPressed: messages.isEmpty
+                              ? null
+                              : () => ref
+                                  .read(mockAppProvider.notifier)
+                                  .clearChat(selected.id),
+                          icon: Icon(
+                            Icons.delete_sweep_outlined,
+                            color: palette.textSecondary,
+                            size: AppSizes.iconDefault,
                           ),
                         ),
+                      ),
                     ],
-                    onChanged: (value) =>
-                        setState(() => _selectedWarrantyId = value),
                   ),
                   const SizedBox(height: AppSpace.s),
                   SingleChildScrollView(
@@ -156,11 +191,14 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                   AppSpace.l,
                   AppSpace.m,
                 ),
-                child: GlassSurface(
-                  useSurfaceTint: true,
-                  borderRadius: AppRadius.card,
-                  padding: const EdgeInsets.all(AppSpace.s),
-                  child: Row(
+                child: Container(
+                  decoration: AppDecorations.neonShell(palette),
+                  child: GlassSurface(
+                    useSurfaceTint: true,
+                    useNeonBorder: true,
+                    borderRadius: AppRadius.card,
+                    padding: const EdgeInsets.all(AppSpace.s),
+                    child: Row(
                     children: [
                       Expanded(
                         child: TextField(
@@ -197,6 +235,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
             ),
@@ -276,9 +315,16 @@ class _ChatBubble extends StatelessWidget {
                     bottomRight: Radius.circular(AppRadius.card),
                   ),
                   border: Border.all(
-                    color: palette.hairline,
-                    width: AppSizes.borderWidth,
+                    color: palette.border,
+                    width: AppSizes.neonBorderWidth,
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: palette.neonGlowSoft,
+                      blurRadius: 10,
+                      spreadRadius: 0,
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,19 +359,52 @@ class _ChatBubble extends StatelessWidget {
                         runSpacing: AppSpace.xs,
                         children: [
                           for (final id in message.clauseIds)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpace.s,
-                                vertical: AppSpace.xs,
-                              ),
-                              decoration: BoxDecoration(
-                                color: palette.primarySoft,
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.pill),
-                              ),
-                              child: Text(
-                                'Clause $id',
-                                style: AppTypography.chipLabel(palette.primary),
+                            InkWell(
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.pill),
+                              onTap: () {
+                                final clause = message.explanation?.clausesUsed
+                                    .where((c) => c.id == id)
+                                    .firstOrNull;
+                                showDialog<void>(
+                                  context: context,
+                                  builder: (dialogContext) => AlertDialog(
+                                    title: Text(
+                                      clause == null
+                                          ? 'Clause $id'
+                                          : '${clause.id} • ${clause.heading}',
+                                    ),
+                                    content: Text(
+                                      clause?.text ?? message.text,
+                                    ),
+                                    actions: [
+                                      OutlinedButton(
+                                        onPressed: () =>
+                                            Navigator.of(dialogContext).pop(),
+                                        child: const Text(AppStrings.close),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpace.s,
+                                  vertical: AppSpace.xs,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: palette.primarySoft,
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.pill),
+                                  border: Border.all(
+                                    color: palette.border,
+                                    width: AppSizes.borderWidth,
+                                  ),
+                                ),
+                                child: Text(
+                                  'Clause $id',
+                                  style: AppTypography.chipLabel(palette.primary),
+                                ),
                               ),
                             ),
                         ],

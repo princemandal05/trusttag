@@ -39,6 +39,17 @@ class MetricTile extends StatelessWidget {
             decoration: BoxDecoration(
               color: iconBg,
               shape: BoxShape.circle,
+              border: Border.all(
+                color: palette.border,
+                width: AppSizes.borderWidth,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: palette.neonGlowSoft,
+                  blurRadius: 8,
+                  spreadRadius: 0,
+                ),
+              ],
             ),
             child: Icon(icon, size: AppSizes.iconDense, color: iconColor),
           ),

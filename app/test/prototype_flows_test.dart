@@ -75,6 +75,82 @@ void main() {
           container.read(mockAppProvider).messagesByWarranty[wm.id]!;
       expect(afterUnknown.last.refused, isTrue);
     });
+
+    test('live local actions mutate products, plans, flags, notifications, and privacy',
+        () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final notifier = container.read(mockAppProvider.notifier);
+
+      final initialProducts = container.read(mockAppProvider).products.length;
+      notifier.addProduct(
+        brand: 'Aster',
+        model: 'SmartWash 8kg',
+        category: 'washing_machine',
+        defaultWarrantyMonths: 24,
+        serialFormat: r'^[A-Z]{2}-\d{6}$',
+        serialHint: 'AS-888888',
+      );
+      expect(
+        container.read(mockAppProvider).products.length,
+        initialProducts + 1,
+      );
+
+      final initialPlans = container.read(mockAppProvider).plans.length;
+      notifier.addPlan(
+        name: 'Aster Care+ 24m',
+        category: 'washing_machine',
+        addMonths: 24,
+        pricePaise: 249900,
+      );
+      expect(container.read(mockAppProvider).plans.length, initialPlans + 1);
+
+      final firstFlag = container.read(mockAppProvider).flags.first;
+      notifier.resolveFlag(firstFlag.id);
+      expect(
+        container.read(mockAppProvider).flags.any((f) => f.id == firstFlag.id),
+        isFalse,
+      );
+
+      notifier.markAllNotificationsRead();
+      expect(
+        container.read(mockAppProvider).notifications.every((n) => n.isRead),
+        isTrue,
+      );
+
+      final wm = container.read(mockAppProvider).warranties.first;
+      notifier.askAssistant(warranty: wm, question: 'Is water damage covered?');
+      expect(
+        container.read(mockAppProvider).messagesByWarranty[wm.id],
+        isNotEmpty,
+      );
+      notifier.clearChat(wm.id);
+      expect(
+        container.read(mockAppProvider).messagesByWarranty.containsKey(wm.id),
+        isFalse,
+      );
+
+      final exportJson = notifier.buildDataExportJson();
+      expect(exportJson, contains('warranties'));
+      expect(exportJson, contains('+91 ******0001'));
+
+      notifier.addCustomerWarranty(
+        brand: 'TestBrand',
+        model: 'Unit',
+        category: 'laptop',
+        serialNumber: 'TB-111111',
+        purchaseOn: '2026-12-01',
+        warrantyMonths: 12,
+      );
+      notifier.deletePersonalData();
+      expect(
+        container.read(mockAppProvider).warranties.any(
+              (w) => w.verificationLevel == VerificationLevel.customerUploaded,
+            ),
+        isFalse,
+      );
+      expect(container.read(mockAppProvider).notifications, isEmpty);
+    });
   });
 
   group('Shared prototype widgets', () {

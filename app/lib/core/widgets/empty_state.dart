@@ -38,6 +38,17 @@ class EmptyState extends StatelessWidget {
             decoration: BoxDecoration(
               color: palette.surfaceMuted,
               shape: BoxShape.circle,
+              border: Border.all(
+                color: palette.border,
+                width: AppSizes.borderWidth,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: palette.neonGlowSoft,
+                  blurRadius: 10,
+                  spreadRadius: 0,
+                ),
+              ],
             ),
             child: Icon(
               icon,

@@ -110,7 +110,7 @@ class _TimelineStepRow extends StatelessWidget {
                 Expanded(
                   child: Container(
                     width: AppSizes.focusBorderWidth,
-                    color: palette.hairline,
+                    color: palette.border,
                   ),
                 ),
             ],
@@ -126,7 +126,7 @@ class _TimelineStepRow extends StatelessWidget {
                 border: Border.all(
                   color: step.status == WorkflowStepStatus.failed
                       ? palette.danger
-                      : palette.hairline,
+                      : palette.border,
                   width: AppSizes.borderWidth,
                 ),
               ),

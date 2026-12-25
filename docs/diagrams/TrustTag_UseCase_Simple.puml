@@ -1,0 +1,85 @@
+@startuml TrustTag_Simple_UseCase
+left to right direction
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam packageStyle rectangle
+
+title TrustTag - Use Case Diagram
+
+' Primary Actors (Left)
+actor "Customer" as Customer
+actor "Retailer" as Retailer
+actor "Manufacturer" as Manufacturer
+actor "Admin" as Admin
+
+' Secondary System Actors (Right)
+actor "Google Gemini AI" as AI <<system>>
+actor "Notification Service" as Notif <<system>>
+
+rectangle "TrustTag System" {
+  ' Auth
+  usecase "Sign In (Mobile OTP)" as UC_CAuth
+  usecase "Sign In (Email & Password)" as UC_BAuth
+
+  ' Customer
+  usecase "View & Manage Warranties" as UC_Wallet
+  usecase "Renew Warranty" as UC_Renew
+  usecase "Ask AI Policy Assistant" as UC_Ask
+  usecase "Submit & Track Claim" as UC_Claim
+  usecase "Manage Profile & Privacy" as UC_Profile
+
+  ' Retailer
+  usecase "Issue Digital Warranty" as UC_Issue
+  usecase "Validate Serial & Authorisation" as UC_Check
+  usecase "Request Brand Authorisation" as UC_ReqAuth
+
+  ' Manufacturer
+  usecase "Manage Products & Plans" as UC_Prod
+  usecase "Approve / Reject Retailers" as UC_AppRet
+  usecase "Review & Decide Claims" as UC_DecClaim
+
+  ' Admin
+  usecase "Verify / Suspend Businesses" as UC_VerBiz
+  usecase "Resolve Flags & View Audit Log" as UC_Audit
+}
+
+' Customer links
+Customer --> UC_CAuth
+Customer --> UC_Wallet
+Customer --> UC_Renew
+Customer --> UC_Ask
+Customer --> UC_Claim
+Customer --> UC_Profile
+
+' Retailer links
+Retailer --> UC_BAuth
+Retailer --> UC_Issue
+Retailer --> UC_ReqAuth
+
+' Manufacturer links
+Manufacturer --> UC_BAuth
+Manufacturer --> UC_Prod
+Manufacturer --> UC_AppRet
+Manufacturer --> UC_DecClaim
+
+' Admin links
+Admin --> UC_BAuth
+Admin --> UC_VerBiz
+Admin --> UC_Audit
+
+' Include relationship (automated check during issuance)
+UC_Issue ..> UC_Check : <<include>>
+
+' System actor links
+UC_Ask -- AI
+UC_Claim -- AI
+UC_Issue -- Notif
+UC_Renew -- Notif
+UC_DecClaim -- Notif
+
+note bottom of AI
+  AI only explains & assists.
+  Manufacturer makes the final claim decision.
+end note
+
+@enduml

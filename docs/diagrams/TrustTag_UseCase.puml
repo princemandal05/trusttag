@@ -1,0 +1,200 @@
+@startuml TrustTag_UseCase
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam roundcorner 12
+
+title TrustTag - Digital Warranty & Product Ownership Platform (Use Case Diagram)
+
+actor "User" as User <<abstract>>
+actor "Customer" as Customer
+actor "Retailer" as Retailer
+actor "Manufacturer" as Manufacturer
+actor "Admin" as Admin
+actor "Public Verifier" as Verifier
+
+actor "Firebase Auth" as Auth <<system>>
+actor "Google Gemini AI" as AI <<system>>
+actor "Notification Service" as Notif <<system>>
+actor "System Scheduler (Cron)" as Cron <<system>>
+actor "Payment Gateway (Test)" as Pay <<system>>
+
+User <|-- Customer
+User <|-- Retailer
+User <|-- Manufacturer
+User <|-- Admin
+
+rectangle "TrustTag Platform" {
+
+  package "1. Authentication & Common" {
+    usecase "Sign In with Mobile & OTP" as UC01
+    usecase "Resend OTP Code" as UC02
+    usecase "Accept Privacy Consent (v1.0)" as UC03
+    usecase "Link Pending Warranties [Spec]" as UC04
+    usecase "Sign In with Email & Password" as UC05
+    usecase "Register Business Account [Spec]" as UC06
+    usecase "Sign Out" as UC07
+    usecase "Switch Light / Dark Theme" as UC08
+  }
+
+  package "2. Digital Warranty Wallet & Renewal" {
+    usecase "View Warranty Wallet" as UC10
+    usecase "Search & Filter Warranties" as UC11
+    usecase "Add Self-Uploaded Warranty" as UC12
+    usecase "Remove Uploaded Warranty" as UC13
+    usecase "View Warranty Details & History" as UC14
+    usecase "View & Copy Purchase Invoice" as UC16
+    usecase "View & Copy Warranty Card" as UC17
+    usecase "View & Copy QR Pass" as UC18
+    usecase "Verify Warranty via QR [Spec]" as UC19
+    usecase "Renew / Extend Warranty" as UC21
+  }
+
+  package "3. AI Assistant & Claims" {
+    usecase "Ask Policy Question (AI)" as UC22
+    usecase "Retrieve Policy Clauses" as UC23
+    usecase "View Policy Clause Details" as UC24
+    usecase "View Explanation Panel" as UC25
+    usecase "Clear Chat History" as UC26
+    usecase "Draft Warranty Claim (AI Advisory)" as UC27
+    usecase "Check Expiry Eligibility" as UC28
+    usecase "Confirm & Submit Claim" as UC29
+    usecase "Track Claim Status" as UC30
+    usecase "Upload Invoice / Claim Photos [Spec]" as UC31
+  }
+
+  package "4. Retailer Issuance & Authorisation" {
+    usecase "Issue Digital Warranty" as UC32
+    usecase "Verify Retailer Authorisation" as UC33
+    usecase "Validate Serial & Uniqueness" as UC34
+    usecase "Compute Expiry & Level" as UC35
+    usecase "View Workflow Run Trace" as UC36
+    usecase "View Recently Issued Warranties" as UC37
+    usecase "Request Manufacturer Auth" as UC38
+    usecase "View Authorisation Status" as UC39
+  }
+
+  package "5. Manufacturer Console" {
+    usecase "Register Product & Serial Format" as UC40
+    usecase "Upload / Version Policy [Spec]" as UC41
+    usecase "Create Renewal Plan" as UC42
+    usecase "Invite Retailer [Spec]" as UC44
+    usecase "Approve / Reject / Revoke Auth" as UC45
+    usecase "Review Routed Claims" as UC46
+    usecase "Update Claim Status" as UC47
+  }
+
+  package "6. Admin, Automation & Privacy" {
+    usecase "View Admin KPI Dashboard" as UC48
+    usecase "Verify / Reject / Suspend Business" as UC49
+    usecase "View & Resolve Flagged Activity" as UC50
+    usecase "View Audit Log" as UC51
+    usecase "Inspect Workflow Run Traces" as UC52
+    usecase "View Notifications & Mark Read" as UC53
+    usecase "Export Personal Data (JSON)" as UC54
+    usecase "Delete Personal Data" as UC55
+    usecase "Send Expiry Reminders (30/7/1d) [Spec]" as UC56
+    usecase "Run Daily Housekeeping [Spec]" as UC57
+    usecase "Record Audit Log Entry" as UC58
+  }
+}
+
+' Associations
+User --> UC07
+User --> UC08
+
+Customer --> UC01
+Customer --> UC10
+Customer --> UC12
+Customer --> UC14
+Customer --> UC21
+Customer --> UC22
+Customer --> UC27
+Customer --> UC29
+Customer --> UC30
+Customer --> UC53
+Customer --> UC54
+Customer --> UC55
+
+Retailer --> UC05
+Retailer --> UC06
+Retailer --> UC32
+Retailer --> UC36
+Retailer --> UC37
+Retailer --> UC38
+Retailer --> UC39
+
+Manufacturer --> UC05
+Manufacturer --> UC06
+Manufacturer --> UC40
+Manufacturer --> UC41
+Manufacturer --> UC42
+Manufacturer --> UC44
+Manufacturer --> UC45
+Manufacturer --> UC46
+Manufacturer --> UC47
+
+Admin --> UC05
+Admin --> UC48
+Admin --> UC49
+Admin --> UC50
+Admin --> UC51
+Admin --> UC52
+
+Verifier --> UC19
+
+UC01 -- Auth
+UC05 -- Auth
+UC49 -- Auth
+
+UC22 -- AI
+UC23 -- AI
+UC27 -- AI
+
+UC21 -- Pay
+
+UC32 -- Notif
+UC21 -- Notif
+UC29 -- Notif
+UC47 -- Notif
+UC56 -- Notif
+
+UC56 -- Cron
+UC57 -- Cron
+
+' <<include>>
+UC01 ..> UC03 : <<include>>
+UC32 ..> UC33 : <<include>>
+UC32 ..> UC34 : <<include>>
+UC32 ..> UC35 : <<include>>
+UC32 ..> UC58 : <<include>>
+UC21 ..> UC58 : <<include>>
+UC22 ..> UC23 : <<include>>
+UC22 ..> UC25 : <<include>>
+UC27 ..> UC28 : <<include>>
+UC27 ..> UC25 : <<include>>
+UC29 ..> UC27 : <<include>>
+UC47 ..> UC58 : <<include>>
+UC49 ..> UC58 : <<include>>
+UC45 ..> UC58 : <<include>>
+
+' <<extend>>
+UC02 ..> UC01 : <<extend>>
+UC04 ..> UC01 : <<extend>>
+UC11 ..> UC10 : <<extend>>
+UC16 ..> UC14 : <<extend>>
+UC17 ..> UC14 : <<extend>>
+UC18 ..> UC14 : <<extend>>
+UC13 ..> UC14 : <<extend>>
+UC24 ..> UC22 : <<extend>>
+UC26 ..> UC22 : <<extend>>
+UC31 ..> UC32 : <<extend>>
+UC31 ..> UC27 : <<extend>>
+
+note bottom of AI
+  TrustTag and Google Gemini AI
+  NEVER approve or reject claims.
+  Only Manufacturer updates Claim Status.
+end note
+
+@enduml

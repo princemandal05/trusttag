@@ -68,10 +68,18 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
   Widget build(BuildContext context) {
     final appState = ref.watch(mockAppProvider);
     final warranties = appState.warranties;
-    final selected = warranties.firstWhere(
-      (w) => w.id == _selectedWarrantyId,
-      orElse: () => warranties.first,
-    );
+    if (warranties.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(AppSpace.l),
+        child: EmptyState(
+          icon: Icons.assignment_outlined,
+          title: AppStrings.claimsEmptyTitle,
+          message: AppStrings.claimsEmptyBody,
+        ),
+      );
+    }
+    final selected =
+        appState.warrantiesById[_selectedWarrantyId] ?? warranties.first;
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
     final isDesktop =
@@ -117,15 +125,20 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
                         ),
                       ),
                       const SizedBox(width: AppSpace.s),
-                      Text(
-                        AppStrings.newClaimTitle,
-                        style: textTheme.titleMedium,
+                      Expanded(
+                        child: Text(
+                          AppStrings.newClaimTitle,
+                          style: textTheme.titleMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: AppSpace.m),
                   DropdownButtonFormField<String>(
                     initialValue: selected.id,
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: AppStrings.selectWarrantyLabel,
                     ),
@@ -133,7 +146,10 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
                       for (final w in warranties)
                         DropdownMenuItem(
                           value: w.id,
-                          child: Text('${w.brand} ${w.model}'),
+                          child: Text(
+                            '${w.brand} ${w.model}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                     ],
                     onChanged: (v) => setState(() {

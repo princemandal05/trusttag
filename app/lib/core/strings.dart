@@ -9,6 +9,57 @@ class AppStrings {
   static const String toggleThemeLabel = 'Switch light or dark theme';
   static const String retry = 'Retry';
   static const String cancel = 'Cancel';
+  static const String copyAction = 'Copy';
+  static const String copiedMessage = 'Copied to clipboard.';
+  static const String clearChatAction = 'Clear chat';
+  static const String resendOtpAction = 'Resend code';
+  static const String otpResentMessage = 'Verification code resent to your mobile.';
+  static const String resolveFlagAction = 'Resolve';
+  static const String flagResolvedMessage = 'Flag resolved and logged in audit trail.';
+  static const String addProductAction = 'Add product';
+  static const String addPlanAction = 'Add plan';
+  static const String markAllReadAll = 'Mark all read';
+  static const String exportJsonTitle = 'Your data export (JSON)';
+  static const String copyJsonAction = 'Copy JSON';
+  static const String deleteWarrantyAction = 'Remove record';
+  static const String warrantyRemovedMessage = 'Uploaded warranty removed from wallet.';
+  static const String invoicePreviewTitle = 'Digital purchase invoice';
+  static const String pdfCardPreviewTitle = 'Warranty certificate card';
+  static const String noFlagsTitle = 'All clear';
+  static const String noFlagsBody = 'No flagged activity needs review right now.';
+  static const String noNotificationsTitle = 'No notifications';
+  static const String noNotificationsBody = 'Updates about warranties and claims appear here.';
+  static const String noMatchingWarrantiesTitle = 'No matching warranties';
+  static const String noMatchingWarrantiesBody =
+      'No warranties match your search or selected filter.';
+  static const String clearFiltersAction = 'Clear filters';
+  static const String noWarrantiesForAssistantTitle = 'Add a warranty first';
+  static const String noWarrantiesForAssistantBody =
+      'Once a warranty is in your wallet, you can ask questions about its policy here.';
+  static const String noIssuedTitle = 'No warranties issued yet';
+  static const String noIssuedBody =
+      'Warranties issued at the counter will appear here with verification status.';
+  static const String noAuthsTitle = 'No authorisations yet';
+  static const String noAuthsBody =
+      'Request approval from a manufacturer to start issuing brand-verified warranties.';
+  static const String noProductsTitle = 'No products registered';
+  static const String noProductsBody =
+      'Register a product model and serial format so authorised retailers can issue warranties.';
+  static const String noPlansTitle = 'No renewal plans yet';
+  static const String noPlansBody =
+      'Create an extended coverage plan so customers can renew eligible warranties.';
+  static const String noMfgClaimsTitle = 'No claims to review';
+  static const String noMfgClaimsBody =
+      'Customer warranty claims routed to your brand will appear here with AI explanations.';
+  static const String noBusinessesTitle = 'No business accounts';
+  static const String noBusinessesBody =
+      'New retailer and manufacturer sign-ups will appear here for verification.';
+  static const String noAuditLogsTitle = 'No audit events yet';
+  static const String noAuditLogsBody =
+      'Approvals, warranty issuance, renewals, and privacy actions are logged here.';
+  static const String noWorkflowRunsTitle = 'No workflow runs yet';
+  static const String noWorkflowRunsBody =
+      'Automated issuance traces will appear here after the first warranty attempt.';
   static const String close = 'Close';
   static const String loadingContent = 'Loading content';
   static const String errorIconLabel = 'Error';
@@ -119,8 +170,8 @@ class AppStrings {
   static const String qrVerifyHeading = 'Public QR verification';
   static const String qrVerifyPrivacyNote =
       'Only product, brand, status, expiry, and verification level are shared. No phone number or invoice is shown.';
-  static const String renewAction = 'Renew (test mode)';
-  static const String renewSuccessMessage = 'Warranty renewed in test mode.';
+  static const String renewAction = 'Renew plan';
+  static const String renewSuccessMessage = 'Warranty extended and receipt added to history.';
   static const String raiseClaimAction = 'Raise a claim';
 
   // Explainability & Workflows
@@ -166,8 +217,8 @@ class AppStrings {
   static const String deleteConfirmTitle = 'Delete my data?';
   static const String deleteConfirmBody =
       'This removes your personal profile and anonymises linked warranty records in the demo.';
-  static const String exportDoneMessage = 'Data export prepared for download (demo).';
-  static const String deleteDoneMessage = 'Account deletion requested (demo).';
+  static const String exportDoneMessage = 'Data export copied for download.';
+  static const String deleteDoneMessage = 'Uploaded records, notifications, and chats cleared.';
 
   // Retailer
   static const String retailerHomeTitle = 'Retailer counter';

@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/router/page_transitions.dart';
 import '../../../core/shell/business_shell.dart';
 import '../../../core/strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/status_chip.dart';
 import '../../../core/widgets/warranty_card.dart';
 import '../../../core/widgets/workflow_timeline.dart';
 import '../../../data/mock/mock_dataset.dart';
 import '../../../data/mock/mock_state.dart';
 import '../../../data/models/trusttag_models.dart';
+import '../../wallet/presentation/warranty_detail_screen.dart';
 
 /// Retailer desktop/adaptive console: Issue warranties, view issued, manage auth.
 class RetailerConsole extends StatelessWidget {
@@ -20,7 +23,7 @@ class RetailerConsole extends StatelessWidget {
   Widget build(BuildContext context) {
     return const RoleAdaptiveShell(
       title: AppStrings.retailerHomeTitle,
-      accountLabel: 'Metro Electronics • Verified',
+      accountLabel: 'Metro Electronics â€¢ Verified',
       destinations: [
         ShellDestination(
           label: AppStrings.navIssue,
@@ -56,7 +59,7 @@ class _IssueWarrantyTabState extends ConsumerState<_IssueWarrantyTab> {
   final _phoneController = TextEditingController(text: '9000000002');
   final _serialController = TextEditingController(text: 'AS-654321');
   final _dateController = TextEditingController(text: '2026-12-20');
-  ProductRecord _product = MockDataset.products.first;
+  String? _selectedProductId;
   WorkflowRun? _lastRun;
 
   @override
@@ -67,18 +70,49 @@ class _IssueWarrantyTabState extends ConsumerState<_IssueWarrantyTab> {
     super.dispose();
   }
 
-  void _issue() {
+  void _issue(ProductRecord product) {
     final run = ref.read(mockAppProvider.notifier).issueWarranty(
           customerPhone: _phoneController.text.trim(),
-          product: _product,
+          product: product,
           rawSerial: _serialController.text.trim(),
           purchaseOn: _dateController.text.trim(),
         );
     setState(() => _lastRun = run);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          run.outcome == 'success'
+              ? 'Warranty issued for ${product.brand} ${product.model}.'
+              : 'Issuance blocked â€” see workflow trace below.',
+        ),
+      ),
+    );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          run.outcome == 'success'
+              ? 'Warranty issued for ${product.brand} ${product.model}.'
+              : 'Issuance blocked — see workflow trace below.',
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final state = ref.watch(mockAppProvider);
+    final products = state.products;
+    if (products.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.all(AppSpace.l),
+        child: EmptyState(
+          icon: Icons.inventory_2_outlined,
+          title: AppStrings.noProductsTitle,
+          message: AppStrings.noProductsBody,
+        ),
+      );
+    }
+    final product = state.productsById[_selectedProductId] ?? products.first;
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
     final isDesktop =
@@ -110,22 +144,26 @@ class _IssueWarrantyTabState extends ConsumerState<_IssueWarrantyTab> {
                   ),
                   const SizedBox(height: AppSpace.m),
                   DropdownButtonFormField<String>(
-                    initialValue: _product.productId,
+                    initialValue: product.productId,
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: AppStrings.productLabel,
                     ),
                     items: [
-                      for (final p in MockDataset.products)
+                      for (final p in products)
                         DropdownMenuItem(
                           value: p.productId,
-                          child: Text('${p.brand} ${p.model} (${p.category})'),
+                          child: Text(
+                            '${p.brand} ${p.model} (${p.category})',
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                     ],
                     onChanged: (id) {
-                      final next = MockDataset.products
-                          .firstWhere((p) => p.productId == id);
+                      final next = ref.read(mockAppProvider).productsById[id];
+                      if (next == null) return;
                       setState(() {
-                        _product = next;
+                        _selectedProductId = next.productId;
                         _serialController.text = next.serialHint;
                       });
                     },
@@ -135,7 +173,7 @@ class _IssueWarrantyTabState extends ConsumerState<_IssueWarrantyTab> {
                     controller: _serialController,
                     decoration: InputDecoration(
                       labelText: AppStrings.serialNumberLabel,
-                      helperText: 'Example format: ${_product.serialHint}',
+                      helperText: 'Example format: ${product.serialHint}',
                     ),
                   ),
                   const SizedBox(height: AppSpace.m),
@@ -147,7 +185,7 @@ class _IssueWarrantyTabState extends ConsumerState<_IssueWarrantyTab> {
                   ),
                   const SizedBox(height: AppSpace.l),
                   FilledButton.icon(
-                    onPressed: _issue,
+                    onPressed: () => _issue(product),
                     icon: const Icon(Icons.bolt, size: AppSizes.iconDense),
                     label: const Text(AppStrings.issueWarrantyAction),
                   ),
@@ -173,19 +211,101 @@ class _IssuedListTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final warranties = ref.watch(mockAppProvider).warranties;
-    return ListView(
-      padding: const EdgeInsets.all(AppSpace.l),
-      children: [
-        Text(
-          AppStrings.recentIssuedHeading,
-          style: Theme.of(context).textTheme.titleMedium,
+    final isDesktop =
+        MediaQuery.sizeOf(context).width >= AppSizes.compactBreakpoint;
+    final padding = isDesktop ? AppSpace.xxl : AppSpace.l;
+
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppSizes.contentMaxWidth),
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(padding, padding, padding, AppSpace.m),
+              sliver: SliverToBoxAdapter(
+                child: Text(
+                  AppStrings.recentIssuedHeading,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ),
+            if (warranties.isEmpty)
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(padding, 0, padding, padding),
+                sliver: const SliverToBoxAdapter(
+                  child: EmptyState(
+                    icon: Icons.inventory_2_outlined,
+                    title: AppStrings.noIssuedTitle,
+                    message: AppStrings.noIssuedBody,
+                  ),
+                ),
+              )
+            else
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(padding, 0, padding, padding),
+              sliver: SliverLayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.crossAxisExtent;
+                  final int columns = width >= AppSizes.threeColBreakpoint
+                      ? 3
+                      : (width >= AppSizes.twoColBreakpoint ? 2 : 1);
+
+                  if (columns == 1) {
+                    return SliverList.separated(
+                      itemCount: warranties.length,
+                      addAutomaticKeepAlives: false,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(height: AppSpace.l),
+                      itemBuilder: (context, index) {
+                        final w = warranties[index];
+                        return WarrantyCard(
+                          warranty: w,
+                          now: mockNowUtc,
+                          onTap: () {
+                            Navigator.of(context).push(
+                              TrustTagPageRoute<void>(
+                                builder: (_) =>
+                                    WarrantyDetailScreen(warrantyId: w.id),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    );
+                  }
+
+                  return SliverGrid.builder(
+                    itemCount: warranties.length,
+                    addAutomaticKeepAlives: false,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      crossAxisSpacing: AppSpace.l,
+                      mainAxisSpacing: AppSpace.l,
+                      mainAxisExtent: AppSizes.cardGridExtent,
+                    ),
+                    itemBuilder: (context, index) {
+                      final w = warranties[index];
+                      return WarrantyCard(
+                        warranty: w,
+                        now: mockNowUtc,
+                        onTap: () {
+                          Navigator.of(context).push(
+                            TrustTagPageRoute<void>(
+                              builder: (_) =>
+                                  WarrantyDetailScreen(warrantyId: w.id),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: AppSpace.m),
-        for (final w in warranties) ...[
-          WarrantyCard(warranty: w, now: mockNowUtc, onTap: () {}),
-          const SizedBox(height: AppSpace.m),
-        ],
-      ],
+      ),
     );
   }
 }
@@ -198,10 +318,17 @@ class _RetailerAuthTab extends ConsumerWidget {
     final auths = ref.watch(mockAppProvider).authorisations;
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
+    final isDesktop =
+        MediaQuery.sizeOf(context).width >= AppSizes.compactBreakpoint;
+    final padding = isDesktop ? AppSpace.xxl : AppSpace.l;
 
-    return ListView(
-      padding: const EdgeInsets.all(AppSpace.l),
-      children: [
+    return Align(
+      alignment: Alignment.topCenter,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppSizes.contentMaxWidth),
+        child: ListView(
+          padding: EdgeInsets.all(padding),
+          children: [
         Row(
           children: [
             Expanded(
@@ -211,19 +338,22 @@ class _RetailerAuthTab extends ConsumerWidget {
               ),
             ),
             OutlinedButton(
-              onPressed: () {
-                ref.read(mockAppProvider.notifier).requestAuthorisation(
-                      manufacturerId: 'mfgV',
-                      manufacturerName: 'Volta',
-                      categories: const ['refrigerator'],
-                    );
-              },
+              onPressed: () => _openRequestAuthDialog(context, ref),
               child: const Text(AppStrings.requestAuthAction),
             ),
           ],
         ),
         const SizedBox(height: AppSpace.m),
-        for (final a in auths) ...[
+        if (auths.isEmpty)
+          EmptyState(
+            icon: Icons.verified_outlined,
+            title: AppStrings.noAuthsTitle,
+            message: AppStrings.noAuthsBody,
+            actionLabel: AppStrings.requestAuthAction,
+            onAction: () => _openRequestAuthDialog(context, ref),
+          )
+        else
+          for (final a in auths) ...[
           Container(
             padding: const EdgeInsets.all(AppSpace.l),
             decoration: AppDecorations.card(palette),
@@ -235,7 +365,7 @@ class _RetailerAuthTab extends ConsumerWidget {
                     children: [
                       Text(a.manufacturerName, style: textTheme.titleMedium),
                       Text(
-                        '${a.retailerName} • ${a.categories.join(', ')}',
+                        '${a.retailerName} â€¢ ${a.categories.join(', ')}',
                         style: AppTypography.mono(palette.textSecondary),
                       ),
                     ],
@@ -258,6 +388,92 @@ class _RetailerAuthTab extends ConsumerWidget {
           const SizedBox(height: AppSpace.s),
         ],
       ],
+        ),
+      ),
+    );
+  }
+
+  void _openRequestAuthDialog(BuildContext context, WidgetRef ref) {
+    String selectedMfg = 'mfgV';
+    String selectedCategory = 'refrigerator';
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text(AppStrings.requestAuthAction),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: selectedMfg,
+                decoration: const InputDecoration(labelText: 'Manufacturer'),
+                items: const [
+                  DropdownMenuItem(value: 'mfgA', child: Text('Aster')),
+                  DropdownMenuItem(value: 'mfgV', child: Text('Volta')),
+                  DropdownMenuItem(value: 'mfgL', child: Text('Lumen')),
+                ],
+                onChanged: (v) {
+                  if (v != null) setDialogState(() => selectedMfg = v);
+                },
+              ),
+              const SizedBox(height: AppSpace.s),
+              DropdownButtonFormField<String>(
+                initialValue: selectedCategory,
+                decoration: const InputDecoration(
+                  labelText: AppStrings.labelCategory,
+                ),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'washing_machine',
+                    child: Text('Washing machine'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'television',
+                    child: Text('Television'),
+                  ),
+                  DropdownMenuItem(value: 'laptop', child: Text('Laptop')),
+                  DropdownMenuItem(
+                    value: 'refrigerator',
+                    child: Text('Refrigerator'),
+                  ),
+                ],
+                onChanged: (v) {
+                  if (v != null) setDialogState(() => selectedCategory = v);
+                },
+              ),
+            ],
+          ),
+          actions: [
+            OutlinedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text(AppStrings.cancel),
+            ),
+            FilledButton(
+              onPressed: () {
+                final mfgName = switch (selectedMfg) {
+                  'mfgA' => 'Aster',
+                  'mfgL' => 'Lumen',
+                  _ => 'Volta',
+                };
+                ref.read(mockAppProvider.notifier).requestAuthorisation(
+                      manufacturerId: selectedMfg,
+                      manufacturerName: mfgName,
+                      categories: [selectedCategory],
+                    );
+                Navigator.of(dialogContext).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Requested $mfgName authorisation for $selectedCategory.',
+                    ),
+                  ),
+                );
+              },
+              child: const Text(AppStrings.requestAuthAction),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

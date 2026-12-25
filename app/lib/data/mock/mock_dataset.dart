@@ -562,10 +562,10 @@ class MockDataset {
     ),
   ];
 
-  static WarrantyPolicy? policyById(String policyId) {
-    for (final p in policies) {
-      if (p.policyId == policyId) return p;
-    }
-    return null;
-  }
+  static final Map<String, WarrantyPolicy> policiesById = {
+    for (final p in policies) p.policyId: p,
+  };
+
+  /// O(1) lookup backed by [policiesById] instead of scanning [policies].
+  static WarrantyPolicy? policyById(String policyId) => policiesById[policyId];
 }

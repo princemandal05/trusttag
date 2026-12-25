@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
 
-/// Real frosted glass surface combining BackdropFilter blur with soft clay rim.
+/// Real frosted glass surface combining BackdropFilter blur with soft clay rim
+/// or crisp red neon glowing boundary.
 class GlassSurface extends StatelessWidget {
   const GlassSurface({
     super.key,
@@ -12,12 +13,14 @@ class GlassSurface extends StatelessWidget {
     this.padding = const EdgeInsets.all(AppSpace.m),
     this.borderRadius = AppRadius.card,
     this.useSurfaceTint = false,
+    this.useNeonBorder = false,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double borderRadius;
   final bool useSurfaceTint;
+  final bool useNeonBorder;
 
   @override
   Widget build(BuildContext context) {
@@ -36,8 +39,10 @@ class GlassSurface extends StatelessWidget {
             color: useSurfaceTint ? palette.glassSurface : palette.glassFill,
             borderRadius: radius,
             border: Border.all(
-              color: palette.glassBorder,
-              width: AppSizes.clayRimWidth,
+              color: useNeonBorder ? palette.neonBorder : palette.glassBorder,
+              width: useNeonBorder
+                  ? AppSizes.neonBorderWidth
+                  : AppSizes.clayRimWidth,
             ),
           ),
           child: child,

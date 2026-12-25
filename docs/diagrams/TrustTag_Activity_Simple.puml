@@ -1,0 +1,104 @@
+@startuml TrustTag_Activity_StarUML
+' Classic StarUML visual theme
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 18
+
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #222222
+  BorderThickness 1
+  FontColor #111111
+  DiamondBackgroundColor #FFF9D6
+  DiamondBorderColor #222222
+  DiamondFontColor #111111
+  DiamondFontSize 11
+  StartColor #000000
+  EndColor #000000
+  BarColor #000000
+}
+
+skinparam arrow {
+  Color #222222
+  Thickness 1
+  FontColor #111111
+  FontSize 11
+}
+
+skinparam swimlane {
+  BorderColor #555555
+  BorderThickness 1
+  TitleFontName Arial
+  TitleFontSize 12
+  TitleFontStyle bold
+  TitleBackgroundColor #F1F5F9
+  TitleFontColor #111111
+}
+
+title TrustTag - Activity Diagram (Warranty Issuance & Claim Flow)
+
+|Retailer|
+start
+:Enter Customer Mobile,\nProduct, Serial & Date;
+:Submit Warranty Form;
+
+|TrustTag System|
+:Verify Retailer Account;
+
+if (Authorised for\nBrand & Category?) then (Yes)
+  if (Serial Format Valid\n& Unique?) then (Yes)
+    :Compute Expiry Date;
+    :Generate Warranty &\nQR Token;
+    :Save Audit Log &\nSend Notification;
+  else (No)
+    :Log Failed Step &\nFlag Duplicate;
+    |Retailer|
+    :Display Rejection Reason;
+    stop
+  endif
+else (No)
+  |TrustTag System|
+  :Log Failed Authorisation;
+  |Retailer|
+  :Display "Not Authorised";
+  stop
+endif
+
+|Customer|
+:Open Warranty Wallet;
+:View Warranty, Invoice & QR;
+
+if (Next Action?) then (Ask AI)
+  |TrustTag System|
+  :Retrieve Policy Clauses;
+  :Show Explained Answer\n(Advisory Only);
+  stop
+elseif (Renew Warranty?) then (Yes)
+  |Customer|
+  :Select Plan & Confirm;
+  |TrustTag System|
+  :Extend Expiry Date &\nUpdate History;
+  stop
+else (Raise Claim)
+  |Customer|
+  :Describe Issue;
+  |TrustTag System|
+  :AI Checks Expiry &\nCreates Advisory Draft;
+  |Customer|
+  if (Confirm Submit?) then (Yes)
+    |Manufacturer|
+    :Review Claim &\nAI Explanation;
+    :Make Final Decision\n(Approve / Decline);
+    |TrustTag System|
+    :Update Status, Audit Log\n& Notify Customer;
+    |Customer|
+    :View Final Claim Status;
+    stop
+  else (Cancel)
+    stop
+  endif
+endif
+
+@enduml

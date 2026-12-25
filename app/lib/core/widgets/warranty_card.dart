@@ -5,6 +5,7 @@ import '../strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import '../utils/formatters.dart';
+import 'floating_elements.dart';
 import 'pressable_scale.dart';
 import 'verification_badge.dart';
 
@@ -107,52 +108,50 @@ class WarrantyCard extends StatelessWidget {
                         child: Stack(
                           children: [
                             Center(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(AppSpace.s),
-                                    decoration: BoxDecoration(
-                                      color: palette.surface,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: palette.border,
-                                        width: AppSizes.borderWidth,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpace.m,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ClayAssetThumb(
+                                      assetPath: AppAssets.forCategory(
+                                        warranty.category,
                                       ),
-                                      boxShadow:
-                                          AppDecorations.softShadow(palette),
+                                      size: AppSizes.cardMiniImageSize,
+                                      fallbackIcon: thumb.icon,
+                                      fallbackColor: thumb.fg,
+                                      fallbackBg: palette.surface,
+                                      borderRadius: AppRadius.input,
                                     ),
-                                    child: Icon(
-                                      thumb.icon,
-                                      size: AppSizes.iconDefault,
-                                      color: thumb.fg,
-                                    ),
-                                  ),
-                                  const SizedBox(width: AppSpace.s),
-                                  Flexible(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          warranty.brand.toUpperCase(),
-                                          style: AppTypography.caption(thumb.fg),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        Text(
-                                          warranty.serialDisplay,
-                                          style: AppTypography.mono(
-                                            palette.textPrimary,
+                                    const SizedBox(width: AppSpace.m),
+                                    Flexible(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            warranty.brand.toUpperCase(),
+                                            style:
+                                                AppTypography.caption(thumb.fg),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
                                           ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ],
+                                          Text(
+                                            warranty.serialDisplay,
+                                            style: AppTypography.mono(
+                                              palette.textPrimary,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                             Positioned(
@@ -212,29 +211,34 @@ class WarrantyCard extends StatelessWidget {
                         ),
                         const SizedBox(width: AppSpace.s),
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                warranty.model,
-                                style: textTheme.labelLarge?.copyWith(
-                                  fontWeight: FontWeight.w600,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minHeight: AppSizes.avatarSize,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  warranty.model,
+                                  style: textTheme.labelLarge?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: AppSpace.xs),
-                              Text(
-                                '${warranty.brand} • ${warranty.retailerName} • ${AppStrings.labelExpires} ${Formatters.formatIndiaDate(warranty.expiresOn)}',
-                                style: textTheme.bodySmall,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: AppSpace.s),
-                              VerificationBadge(
-                                level: warranty.verificationLevel,
-                              ),
-                            ],
+                                const SizedBox(height: AppSpace.xs),
+                                Text(
+                                  '${warranty.brand} • ${warranty.retailerName} • ${AppStrings.labelExpires} ${Formatters.formatIndiaDate(warranty.expiresOn)}',
+                                  style: textTheme.bodySmall,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                const SizedBox(height: AppSpace.s),
+                                VerificationBadge(
+                                  level: warranty.verificationLevel,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         IconButton(

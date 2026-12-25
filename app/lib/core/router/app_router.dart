@@ -8,6 +8,7 @@ import '../../features/catalogue/presentation/manufacturer_console.dart';
 import '../../features/issuance/presentation/retailer_console.dart';
 import '../../features/theme_preview/theme_preview_screen.dart';
 import '../shell/customer_shell.dart';
+import 'page_transitions.dart';
 
 /// Stub user roles for the frontend prototype. Real auth replaces this in Phase 1.
 enum UserRole {
@@ -106,27 +107,45 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: AppRoutes.themePreview,
-        builder: (context, state) => const ThemePreviewScreen(),
+        pageBuilder: (context, state) => buildTrustTagPage(
+          key: state.pageKey,
+          child: const ThemePreviewScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.signIn,
-        builder: (context, state) => const LoginScreen(),
+        pageBuilder: (context, state) => buildTrustTagPage(
+          key: state.pageKey,
+          child: const LoginScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.customer,
-        builder: (context, state) => const CustomerShell(),
+        pageBuilder: (context, state) => buildTrustTagPage(
+          key: state.pageKey,
+          child: const CustomerShell(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.retailer,
-        builder: (context, state) => const RetailerConsole(),
+        pageBuilder: (context, state) => buildTrustTagPage(
+          key: state.pageKey,
+          child: const RetailerConsole(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.manufacturer,
-        builder: (context, state) => const ManufacturerConsole(),
+        pageBuilder: (context, state) => buildTrustTagPage(
+          key: state.pageKey,
+          child: const ManufacturerConsole(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.admin,
-        builder: (context, state) => const AdminConsole(),
+        pageBuilder: (context, state) => buildTrustTagPage(
+          key: state.pageKey,
+          child: const AdminConsole(),
+        ),
       ),
     ],
   );

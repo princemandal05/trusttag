@@ -68,14 +68,7 @@ class VerificationBadge extends StatelessWidget {
             horizontal: AppSpace.s,
             vertical: AppSpace.xs,
           ),
-          decoration: BoxDecoration(
-            color: palette.surface,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-            border: Border.all(
-              color: palette.hairline,
-              width: AppSizes.borderWidth,
-            ),
-          ),
+          decoration: AppDecorations.neonPill(palette),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

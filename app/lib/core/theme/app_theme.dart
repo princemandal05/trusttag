@@ -143,8 +143,8 @@ class AppTheme {
       surface: palette.surface,
       onSurface: palette.textPrimary,
       onSurfaceVariant: palette.textSecondary,
-      outline: palette.hairline,
-      outlineVariant: palette.hairline,
+      outline: palette.border,
+      outlineVariant: palette.border,
       surfaceContainerLowest: palette.background,
       surfaceContainerLow: palette.background,
       surfaceContainer: palette.surface,
@@ -171,7 +171,7 @@ class AppTheme {
         titleTextStyle: AppTypography.title(palette.textPrimary),
         shape: Border(
           bottom: BorderSide(
-            color: palette.hairline,
+            color: palette.border,
             width: AppSizes.borderWidth,
           ),
         ),
@@ -189,16 +189,21 @@ class AppTheme {
         ),
       ),
       dividerTheme: DividerThemeData(
-        color: palette.hairline,
+        color: palette.border,
         thickness: AppSizes.borderWidth,
         space: AppSizes.borderWidth,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: palette.surfaceMuted,
+        isDense: true,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpace.m,
-          vertical: AppSpace.s,
+          vertical: AppSpace.m,
+        ),
+        prefixIconConstraints: const BoxConstraints(
+          minWidth: AppSizes.touchTarget,
+          minHeight: AppSizes.inputHeight,
         ),
         labelStyle: AppTypography.label(palette.textSecondary),
         hintStyle: AppTypography.bodySmall(palette.textTertiary),
@@ -206,21 +211,21 @@ class AppTheme {
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.input),
           borderSide: BorderSide(
-            color: palette.hairline,
-            width: AppSizes.borderWidth,
+            color: palette.border,
+            width: AppSizes.neonBorderWidth,
           ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.input),
           borderSide: BorderSide(
-            color: palette.hairline,
-            width: AppSizes.borderWidth,
+            color: palette.border,
+            width: AppSizes.neonBorderWidth,
           ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadius.input),
           borderSide: BorderSide(
-            color: palette.primary,
+            color: palette.neonBorder,
             width: AppSizes.focusBorderWidth,
           ),
         ),
@@ -262,8 +267,8 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
           textStyle: AppTypography.label(palette.textPrimary),
           side: BorderSide(
-            color: palette.hairline,
-            width: AppSizes.borderWidth,
+            color: palette.border,
+            width: AppSizes.neonBorderWidth,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -306,8 +311,8 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.dialog),
           side: BorderSide(
-            color: palette.hairline,
-            width: AppSizes.borderWidth,
+            color: palette.border,
+            width: AppSizes.neonBorderWidth,
           ),
         ),
       ),

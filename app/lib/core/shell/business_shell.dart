@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../router/app_router.dart';
+import '../router/page_transitions.dart';
 import '../strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
@@ -92,15 +93,27 @@ class _RoleAdaptiveShellState extends ConsumerState<RoleAdaptiveShell> {
                 ),
               ),
               const SizedBox(width: AppSpace.s),
-              Text(
-                widget.title,
-                style: AppTypography.title(palette.textPrimary),
+              Expanded(
+                child: Text(
+                  widget.title,
+                  style: AppTypography.title(palette.textPrimary),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ],
           ),
           actions: [themeToggle, signOutButton, const SizedBox(width: AppSpace.xs)],
         ),
-        body: current.body,
+        body: AnimatedSwitcher(
+          duration: kTrustTagTabDuration,
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          child: KeyedSubtree(
+            key: ValueKey<int>(_index),
+            child: current.body,
+          ),
+        ),
         bottomNavigationBar: GlassSurface(
           useSurfaceTint: true,
           borderRadius: 0,
@@ -109,7 +122,7 @@ class _RoleAdaptiveShellState extends ConsumerState<RoleAdaptiveShell> {
             decoration: BoxDecoration(
               border: Border(
                 top: BorderSide(
-                  color: palette.hairline,
+                  color: palette.border,
                   width: AppSizes.borderWidth,
                 ),
               ),
@@ -157,7 +170,7 @@ class _RoleAdaptiveShellState extends ConsumerState<RoleAdaptiveShell> {
               ],
             ),
           VerticalDivider(
-            color: palette.hairline,
+            color: palette.border,
             width: AppSizes.borderWidth,
           ),
           Expanded(
@@ -170,7 +183,7 @@ class _RoleAdaptiveShellState extends ConsumerState<RoleAdaptiveShell> {
                     color: palette.glassSurface,
                     border: Border(
                       bottom: BorderSide(
-                        color: palette.hairline,
+                        color: palette.border,
                         width: AppSizes.borderWidth,
                       ),
                     ),
@@ -188,7 +201,17 @@ class _RoleAdaptiveShellState extends ConsumerState<RoleAdaptiveShell> {
                     ],
                   ),
                 ),
-                Expanded(child: current.body),
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: kTrustTagTabDuration,
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    child: KeyedSubtree(
+                      key: ValueKey<int>(_index),
+                      child: current.body,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -235,7 +258,14 @@ class _DesktopSidebar extends StatelessWidget {
                 size: AppSizes.iconDefault,
               ),
               const SizedBox(width: AppSpace.s),
-              Text(AppStrings.appName, style: textTheme.titleLarge),
+              Expanded(
+                child: Text(
+                  AppStrings.appName,
+                  style: textTheme.titleLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: AppSpace.xl),
@@ -264,12 +294,14 @@ class _DesktopSidebar extends StatelessWidget {
                         ? palette.primary
                         : palette.textPrimary,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 onTap: () => onSelect(i),
               ),
             ),
           const Spacer(),
-          Divider(color: palette.hairline, height: AppSizes.borderWidth),
+          Divider(color: palette.border, height: AppSizes.borderWidth),
           const SizedBox(height: AppSpace.m),
           Text(accountLabel, style: textTheme.bodySmall),
           const SizedBox(height: AppSpace.s),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,6 +8,7 @@ import '../../../core/strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/glass_surface.dart';
 import '../../../data/mock/mock_state.dart';
 
@@ -68,55 +70,120 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpace.l),
-            Text(AppStrings.notificationsHeading, style: textTheme.titleMedium),
+            SizedBox(
+              height: AppSizes.buttonDesktopHeight,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      AppStrings.notificationsHeading,
+                      style: textTheme.titleMedium,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Visibility(
+                    visible: appState.hasUnreadNotifications,
+                    maintainSize: true,
+                    maintainAnimation: true,
+                    maintainState: true,
+                    child: TextButton(
+                      onPressed: appState.hasUnreadNotifications
+                          ? () {
+                              final messenger = ScaffoldMessenger.of(context);
+                              ref
+                                  .read(mockAppProvider.notifier)
+                                  .markAllNotificationsReadOptimistic(
+                                    onError: (_) => messenger.showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Could not mark notifications read. Changes reverted.',
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                            }
+                          : null,
+                      child: const Text(AppStrings.markAllReadAll),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: AppSpace.s),
-            for (final n in appState.notifications) ...[
-              Container(
-                padding: const EdgeInsets.all(AppSpace.m),
-                decoration: BoxDecoration(
-                  color: n.isRead ? palette.surface : palette.primarySoft,
+            if (appState.notifications.isEmpty)
+              const EmptyState(
+                icon: Icons.notifications_none,
+                title: AppStrings.noNotificationsTitle,
+                message: AppStrings.noNotificationsBody,
+              )
+            else
+              for (final n in appState.notifications) ...[
+                InkWell(
                   borderRadius: BorderRadius.circular(AppRadius.card),
-                  border: Border.all(
-                    color: n.isRead ? palette.border : palette.primary,
-                    width: AppSizes.borderWidth,
+                  onTap: () {
+                    final messenger = ScaffoldMessenger.of(context);
+                    ref
+                        .read(mockAppProvider.notifier)
+                        .markNotificationReadOptimistic(
+                          n.id,
+                          onError: (_) => messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Could not update notification. Change reverted.',
+                              ),
+                            ),
+                          ),
+                        );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpace.m),
+                    decoration: BoxDecoration(
+                      color: n.isRead ? palette.surface : palette.primarySoft,
+                      borderRadius: BorderRadius.circular(AppRadius.card),
+                      border: Border.all(
+                        color: n.isRead ? palette.border : palette.primary,
+                        width: AppSizes.borderWidth,
+                      ),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          n.isRead
+                              ? Icons.notifications_none
+                              : Icons.notifications_active_outlined,
+                          size: AppSizes.iconDense,
+                          color:
+                              n.isRead ? palette.textTertiary : palette.primary,
+                        ),
+                        const SizedBox(width: AppSpace.s),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(n.title, style: textTheme.labelLarge),
+                              Text(n.body, style: textTheme.bodyMedium),
+                              Text(
+                                Formatters.formatTimeIst(n.at),
+                                style: textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (!n.isRead)
+                          TextButton(
+                            onPressed: () => ref
+                                .read(mockAppProvider.notifier)
+                                .markNotificationRead(n.id),
+                            child: const Text(AppStrings.markAllRead),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      n.isRead
-                          ? Icons.notifications_none
-                          : Icons.notifications_active_outlined,
-                      size: AppSizes.iconDense,
-                      color: n.isRead ? palette.textTertiary : palette.primary,
-                    ),
-                    const SizedBox(width: AppSpace.s),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(n.title, style: textTheme.labelLarge),
-                          Text(n.body, style: textTheme.bodyMedium),
-                          Text(
-                            Formatters.formatTimeIst(n.at),
-                            style: textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (!n.isRead)
-                      TextButton(
-                        onPressed: () => ref
-                            .read(mockAppProvider.notifier)
-                            .markNotificationRead(n.id),
-                        child: const Text(AppStrings.markAllRead),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpace.s),
-            ],
+                const SizedBox(height: AppSpace.s),
+              ],
             const SizedBox(height: AppSpace.l),
             Text(AppStrings.privacyHeading, style: textTheme.titleMedium),
             const SizedBox(height: AppSpace.s),
@@ -156,13 +223,7 @@ class ProfileScreen extends ConsumerWidget {
                       ),
                       title: const Text(AppStrings.exportDataAction),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(AppStrings.exportDoneMessage),
-                          ),
-                        );
-                      },
+                      onTap: () => _showExportDialog(context, ref),
                     ),
                     Divider(color: palette.border, height: AppSizes.borderWidth),
                     ListTile(
@@ -175,7 +236,7 @@ class ProfileScreen extends ConsumerWidget {
                         style: TextStyle(color: palette.danger),
                       ),
                       trailing: const Icon(Icons.chevron_right),
-                      onTap: () => _confirmDelete(context),
+                      onTap: () => _confirmDelete(context, ref),
                     ),
                     Divider(color: palette.border, height: AppSizes.borderWidth),
                     ListTile(
@@ -198,7 +259,57 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  void _confirmDelete(BuildContext context) {
+  void _showExportDialog(BuildContext context, WidgetRef ref) {
+    final json = ref.read(mockAppProvider.notifier).buildDataExportJson();
+    final palette = context.palette;
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(AppStrings.exportJsonTitle),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSizes.dialogMaxWidth),
+          child: SingleChildScrollView(
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppSpace.m),
+              decoration: BoxDecoration(
+                color: palette.surfaceMuted,
+                borderRadius: BorderRadius.circular(AppRadius.input),
+                border: Border.all(
+                  color: palette.border,
+                  width: AppSizes.borderWidth,
+                ),
+              ),
+              child: SelectableText(
+                json,
+                style: AppTypography.mono(palette.textPrimary),
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          FilledButton.icon(
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: json));
+              if (!dialogContext.mounted) return;
+              Navigator.of(dialogContext).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text(AppStrings.exportDoneMessage)),
+              );
+            },
+            icon: const Icon(Icons.copy_rounded, size: AppSizes.iconDense),
+            label: const Text(AppStrings.copyJsonAction),
+          ),
+          OutlinedButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text(AppStrings.close),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDelete(BuildContext context, WidgetRef ref) {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -211,6 +322,7 @@ class ProfileScreen extends ConsumerWidget {
           ),
           OutlinedButton(
             onPressed: () {
+              ref.read(mockAppProvider.notifier).deletePersonalData();
               Navigator.of(dialogContext).pop();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text(AppStrings.deleteDoneMessage)),
