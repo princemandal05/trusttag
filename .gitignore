@@ -8,6 +8,9 @@
 *.jks
 google-services.json.bak
 serviceAccount*.json
+trusttag-key.json
+app/android/app/google-services.json
+app/lib/firebase_options.dart
 
 # Node / Functions
 node_modules/

@@ -8,6 +8,7 @@ import '../strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/tokens.dart';
 import '../widgets/glass_surface.dart';
+import '../../data/firebase/auth_service.dart';
 
 class ShellDestination {
   const ShellDestination({
@@ -48,9 +49,13 @@ class RoleAdaptiveShell extends ConsumerStatefulWidget {
 class _RoleAdaptiveShellState extends ConsumerState<RoleAdaptiveShell> {
   late int _index = widget.initialIndex;
 
-  void _signOut() {
+  Future<void> _signOut() async {
+    await ref.read(trustTagAuthServiceProvider).signOut();
+    ref.read(activeAuthSessionProvider.notifier).setSession(null);
     ref.read(stubAuthRoleProvider.notifier).setRole(UserRole.signedOut);
-    context.go(AppRoutes.signIn);
+    if (mounted) {
+      context.go(AppRoutes.signIn);
+    }
   }
 
   @override

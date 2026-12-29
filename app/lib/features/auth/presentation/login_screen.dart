@@ -9,6 +9,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/floating_elements.dart';
 import '../../../core/widgets/glass_surface.dart';
 import '../../../core/widgets/inline_error.dart';
+import '../../../data/firebase/auth_service.dart';
 
 /// Compact, strictly aligned clay + glass sign-in screen with glowing red
 /// neon boundaries and high-contrast obsidian dark mode support.
@@ -23,6 +24,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   UserRole _selectedRole = UserRole.customer;
   bool _otpSent = false;
   bool _consentAccepted = true;
+  bool _isBusy = false;
   String? _errorMessage;
 
   final _phoneController = TextEditingController(text: '90000 00001');
@@ -40,10 +42,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _selectRole(UserRole role) {
+    final isLive = ref.read(trustTagAuthServiceProvider).isFirebaseReady;
     setState(() {
       _selectedRole = role;
       _otpSent = false;
       _errorMessage = null;
+      if (isLive) {
+        if (role == UserRole.customer) {
+          _emailController.clear();
+          _passwordController.clear();
+        }
+        return;
+      }
       _emailController.text = switch (role) {
         UserRole.retailer => 'desk@metro-demo.in',
         UserRole.manufacturer => 'compliance@aster-demo.in',
@@ -78,13 +88,48 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     _enterRole(UserRole.customer);
   }
 
-  void _submitBusiness() {
+  Future<void> _submitBusiness() async {
     final email = _emailController.text.trim();
     if (!email.contains('@') || !email.contains('.')) {
       setState(() => _errorMessage = AppStrings.invalidEmail);
       return;
     }
-    _enterRole(_selectedRole);
+
+    final authService = ref.read(trustTagAuthServiceProvider);
+    if (!authService.isFirebaseReady) {
+      // Headless widget tests without Firebase.initializeApp keep stub navigation.
+      _enterRole(_selectedRole);
+      return;
+    }
+
+    final password = _passwordController.text;
+    if (password.isEmpty) {
+      setState(() => _errorMessage = AppStrings.missingPassword);
+      return;
+    }
+
+    setState(() {
+      _isBusy = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final session = await authService.signInWithEmail(
+        email: email,
+        password: password,
+      );
+      if (!mounted) return;
+      ref.read(activeAuthSessionProvider.notifier).setSession(session);
+      // Route strictly by the server-issued custom claim role, never client tab choice.
+      _enterRole(session.role);
+    } on AuthFailure catch (err) {
+      if (!mounted) return;
+      setState(() => _errorMessage = err.message);
+    } finally {
+      if (mounted) {
+        setState(() => _isBusy = false);
+      }
+    }
   }
 
   void _enterRole(UserRole role) {
@@ -196,6 +241,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     role: _selectedRole,
                                     emailController: _emailController,
                                     passwordController: _passwordController,
+                                    isBusy: _isBusy,
                                     onSubmit: _submitBusiness,
                                   ),
                                 const SizedBox(height: AppSpace.m),
@@ -247,7 +293,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             const SizedBox(width: AppSpace.s),
                             Flexible(
                               child: Text(
-                                AppStrings.mockBannerNotice,
+                                ref
+                                        .read(trustTagAuthServiceProvider)
+                                        .isFirebaseReady
+                                    ? AppStrings.liveFirebaseNotice
+                                    : AppStrings.mockBannerNotice,
                                 style: AppTypography.chipLabel(palette.info),
                                 textAlign: TextAlign.center,
                               ),
@@ -602,12 +652,14 @@ class _BusinessAuthFields extends StatelessWidget {
     required this.role,
     required this.emailController,
     required this.passwordController,
+    required this.isBusy,
     required this.onSubmit,
   });
 
   final UserRole role;
   final TextEditingController emailController;
   final TextEditingController passwordController;
+  final bool isBusy;
   final VoidCallback onSubmit;
 
   @override
@@ -620,6 +672,7 @@ class _BusinessAuthFields extends StatelessWidget {
         const SizedBox(height: AppSpace.s),
         TextField(
           controller: emailController,
+          enabled: !isBusy,
           keyboardType: TextInputType.emailAddress,
           decoration: const InputDecoration(
             prefixIcon: Icon(Icons.mail_outline, size: AppSizes.iconDense),
@@ -630,6 +683,7 @@ class _BusinessAuthFields extends StatelessWidget {
         const SizedBox(height: AppSpace.s),
         TextField(
           controller: passwordController,
+          enabled: !isBusy,
           obscureText: true,
           decoration: const InputDecoration(
             prefixIcon: Icon(Icons.key_outlined, size: AppSizes.iconDense),
@@ -637,8 +691,10 @@ class _BusinessAuthFields extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.l),
         _NeonPrimaryButton(
-          label: '${AppStrings.signInAction} (${role.name})',
-          onPressed: onSubmit,
+          label: isBusy
+              ? AppStrings.signingIn
+              : '${AppStrings.signInAction} (${role.name})',
+          onPressed: isBusy ? () {} : onSubmit,
         ),
       ],
     );

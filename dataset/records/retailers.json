@@ -1,0 +1,98 @@
+[
+  {
+    "id": "ret-01",
+    "shopName": "Metro Electronics",
+    "ownerUid": "seed-owner-ret-01",
+    "city": "Mumbai",
+    "contactPhone": "+919000001001",
+    "status": "verified"
+  },
+  {
+    "id": "ret-02",
+    "shopName": "Shree Digital Mart",
+    "ownerUid": "seed-owner-ret-02",
+    "city": "Pune",
+    "contactPhone": "+919000001002",
+    "status": "verified"
+  },
+  {
+    "id": "ret-03",
+    "shopName": "Prime Gadgets",
+    "ownerUid": "seed-owner-ret-03",
+    "city": "Bengaluru",
+    "contactPhone": "+919000001003",
+    "status": "verified"
+  },
+  {
+    "id": "ret-04",
+    "shopName": "City Home Appliances",
+    "ownerUid": "seed-owner-ret-04",
+    "city": "Hyderabad",
+    "contactPhone": "+919000001004",
+    "status": "verified"
+  },
+  {
+    "id": "ret-05",
+    "shopName": "Horizon Tech Hub",
+    "ownerUid": "seed-owner-ret-05",
+    "city": "Chennai",
+    "contactPhone": "+919000001005",
+    "status": "verified"
+  },
+  {
+    "id": "ret-06",
+    "shopName": "Value Electronics",
+    "ownerUid": "seed-owner-ret-06",
+    "city": "Ahmedabad",
+    "contactPhone": "+919000001006",
+    "status": "verified"
+  },
+  {
+    "id": "ret-07",
+    "shopName": "Deccan Appliances",
+    "ownerUid": "seed-owner-ret-07",
+    "city": "Jaipur",
+    "contactPhone": "+919000001007",
+    "status": "verified"
+  },
+  {
+    "id": "ret-08",
+    "shopName": "Sunrise Mobiles",
+    "ownerUid": "seed-owner-ret-08",
+    "city": "Kolkata",
+    "contactPhone": "+919000001008",
+    "status": "verified"
+  },
+  {
+    "id": "ret-09",
+    "shopName": "Classic Home Needs",
+    "ownerUid": "seed-owner-ret-09",
+    "city": "Mumbai",
+    "contactPhone": "+919000001009",
+    "status": "verified"
+  },
+  {
+    "id": "ret-10",
+    "shopName": "Orbit Retail",
+    "ownerUid": "seed-owner-ret-10",
+    "city": "Pune",
+    "contactPhone": "+919000001010",
+    "status": "verified"
+  },
+  {
+    "id": "ret-11",
+    "shopName": "Starline Electronics",
+    "ownerUid": "seed-owner-ret-11",
+    "city": "Bengaluru",
+    "contactPhone": "+919000001011",
+    "status": "verified"
+  },
+  {
+    "id": "ret-12",
+    "shopName": "Apex Smart Store",
+    "ownerUid": "seed-owner-ret-12",
+    "city": "Hyderabad",
+    "contactPhone": "+919000001012",
+    "status": "verified"
+  }
+]

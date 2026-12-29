@@ -1,0 +1,362 @@
+[
+  {
+    "uid": "seed-cust-001",
+    "displayName": "Customer 001",
+    "phone": "+919000000001",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-002",
+    "displayName": "Customer 002",
+    "phone": "+919000000002",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-003",
+    "displayName": "Customer 003",
+    "phone": "+919000000003",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-004",
+    "displayName": "Customer 004",
+    "phone": "+919000000004",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-005",
+    "displayName": "Customer 005",
+    "phone": "+919000000005",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-006",
+    "displayName": "Customer 006",
+    "phone": "+919000000006",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-007",
+    "displayName": "Customer 007",
+    "phone": "+919000000007",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-008",
+    "displayName": "Customer 008",
+    "phone": "+919000000008",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-009",
+    "displayName": "Customer 009",
+    "phone": "+919000000009",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-010",
+    "displayName": "Customer 010",
+    "phone": "+919000000010",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-011",
+    "displayName": "Customer 011",
+    "phone": "+919000000011",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-012",
+    "displayName": "Customer 012",
+    "phone": "+919000000012",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-013",
+    "displayName": "Customer 013",
+    "phone": "+919000000013",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-014",
+    "displayName": "Customer 014",
+    "phone": "+919000000014",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-015",
+    "displayName": "Customer 015",
+    "phone": "+919000000015",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-016",
+    "displayName": "Customer 016",
+    "phone": "+919000000016",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-017",
+    "displayName": "Customer 017",
+    "phone": "+919000000017",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-018",
+    "displayName": "Customer 018",
+    "phone": "+919000000018",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-019",
+    "displayName": "Customer 019",
+    "phone": "+919000000019",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-020",
+    "displayName": "Customer 020",
+    "phone": "+919000000020",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-021",
+    "displayName": "Customer 021",
+    "phone": "+919000000021",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-022",
+    "displayName": "Customer 022",
+    "phone": "+919000000022",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-023",
+    "displayName": "Customer 023",
+    "phone": "+919000000023",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-024",
+    "displayName": "Customer 024",
+    "phone": "+919000000024",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-025",
+    "displayName": "Customer 025",
+    "phone": "+919000000025",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-026",
+    "displayName": "Customer 026",
+    "phone": "+919000000026",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-027",
+    "displayName": "Customer 027",
+    "phone": "+919000000027",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-028",
+    "displayName": "Customer 028",
+    "phone": "+919000000028",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-029",
+    "displayName": "Customer 029",
+    "phone": "+919000000029",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-030",
+    "displayName": "Customer 030",
+    "phone": "+919000000030",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-031",
+    "displayName": "Customer 031",
+    "phone": "+919000000031",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-032",
+    "displayName": "Customer 032",
+    "phone": "+919000000032",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-033",
+    "displayName": "Customer 033",
+    "phone": "+919000000033",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-034",
+    "displayName": "Customer 034",
+    "phone": "+919000000034",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-035",
+    "displayName": "Customer 035",
+    "phone": "+919000000035",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-036",
+    "displayName": "Customer 036",
+    "phone": "+919000000036",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-037",
+    "displayName": "Customer 037",
+    "phone": "+919000000037",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-038",
+    "displayName": "Customer 038",
+    "phone": "+919000000038",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-039",
+    "displayName": "Customer 039",
+    "phone": "+919000000039",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-040",
+    "displayName": "Customer 040",
+    "phone": "+919000000040",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-041",
+    "displayName": "Customer 041",
+    "phone": "+919000000041",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-042",
+    "displayName": "Customer 042",
+    "phone": "+919000000042",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-043",
+    "displayName": "Customer 043",
+    "phone": "+919000000043",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-044",
+    "displayName": "Customer 044",
+    "phone": "+919000000044",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-045",
+    "displayName": "Customer 045",
+    "phone": "+919000000045",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-046",
+    "displayName": "Customer 046",
+    "phone": "+919000000046",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-047",
+    "displayName": "Customer 047",
+    "phone": "+919000000047",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-048",
+    "displayName": "Customer 048",
+    "phone": "+919000000048",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-049",
+    "displayName": "Customer 049",
+    "phone": "+919000000049",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-050",
+    "displayName": "Customer 050",
+    "phone": "+919000000050",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-051",
+    "displayName": "Customer 051",
+    "phone": "+919000000051",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-052",
+    "displayName": "Customer 052",
+    "phone": "+919000000052",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-053",
+    "displayName": "Customer 053",
+    "phone": "+919000000053",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-054",
+    "displayName": "Customer 054",
+    "phone": "+919000000054",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-055",
+    "displayName": "Customer 055",
+    "phone": "+919000000055",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-056",
+    "displayName": "Customer 056",
+    "phone": "+919000000056",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-057",
+    "displayName": "Customer 057",
+    "phone": "+919000000057",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-058",
+    "displayName": "Customer 058",
+    "phone": "+919000000058",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-059",
+    "displayName": "Customer 059",
+    "phone": "+919000000059",
+    "role": "customer"
+  },
+  {
+    "uid": "seed-cust-060",
+    "displayName": "Customer 060",
+    "phone": "+919000000060",
+    "role": "customer"
+  }
+]

@@ -9,6 +9,9 @@
   "scripts": {
     "lint": "eslint src test && tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
+    "start": "node lib/server.js",
+    "eval:ai": "node scripts/eval_ai.mjs",
+    "automation:run": "node scripts/run_automation.mjs",
     "test": "vitest run",
     "test:rules": "node -e \"console.log('Rules tests are added in Phase 1 (docs/13-BUILD_PLAN.md).')\"",
     "test:integration": "vitest run test/integration"

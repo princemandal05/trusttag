@@ -1,0 +1,10 @@
+node_modules
+lib
+test
+scripts
+coverage
+.env
+*.local
+*.log
+serviceAccount*.json
+trusttag-key.json

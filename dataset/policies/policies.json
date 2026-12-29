@@ -1,0 +1,476 @@
+[
+  {
+    "id": "pol-mobile_phone",
+    "manufacturerId": "mfg-kovaitech",
+    "category": "mobile_phone",
+    "version": 1,
+    "title": "Mobile Phone Standard Limited Warranty",
+    "clauses": [
+      {
+        "id": "1.1",
+        "heading": "Standard Coverage",
+        "text": "This warranty covers manufacturing and workmanship defects in the mobile phone during normal household use."
+      },
+      {
+        "id": "1.2",
+        "heading": "Component Coverage",
+        "text": "The battery and display flex cable carries a dedicated limited coverage period of 6 months from the purchase date."
+      },
+      {
+        "id": "1.3",
+        "heading": "Repair or Replacement",
+        "text": "At the manufacturer option, a verified defect will be repaired using genuine parts or replaced with an equivalent unit."
+      },
+      {
+        "id": "2.1",
+        "heading": "Water and Liquid Damage",
+        "text": "Damage caused by water, spills, rain, flooding, condensation, or high humidity is excluded from standard coverage."
+      },
+      {
+        "id": "2.2",
+        "heading": "Physical and Accidental Damage",
+        "text": "Cracks, dents, drops, broken glass, scratches, and accidental impacts are not covered under this policy."
+      },
+      {
+        "id": "2.3",
+        "heading": "Electrical and Power Surge",
+        "text": "Faults caused by voltage spikes, lightning, improper earthing, or power surges are excluded unless using a rated stabiliser."
+      },
+      {
+        "id": "2.4",
+        "heading": "Unauthorised Repair",
+        "text": "Opening, modifying, or repairing the product at a non-authorised workshop voids warranty coverage for the affected assembly."
+      },
+      {
+        "id": "2.5",
+        "heading": "Commercial Use and Consumables",
+        "text": "Commercial rental usage, cosmetic wear, cables, filters, bulbs, and disposable accessories are excluded."
+      },
+      {
+        "id": "3.1",
+        "heading": "Claim Procedure",
+        "text": "Raise a claim with the digital warranty record, invoice copy, fault description, and clear photos showing the serial label."
+      },
+      {
+        "id": "3.2",
+        "heading": "Inspection Window",
+        "text": "An authorised technician verifies the fault and serial number before the manufacturer makes the final coverage decision."
+      },
+      {
+        "id": "4.1",
+        "heading": "Duration and Renewal",
+        "text": "Coverage runs through the end of the expiry date in India time. Eligible units may purchase an extension plan within the listed window."
+      },
+      {
+        "id": "5.1",
+        "heading": "Registration Requirements",
+        "text": "The serial number must match the manufacturer label and be registered through an authorised retailer or approved upload."
+      }
+    ],
+    "exclusions": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4",
+      "2.5"
+    ],
+    "claimProcedure": "Submit your digital warranty, invoice photo, issue summary, and serial-label photo. An authorised service engineer inspects and the manufacturer decides.",
+    "active": true,
+    "generatedBy": "human"
+  },
+  {
+    "id": "pol-laptop",
+    "manufacturerId": "mfg-kovaitech",
+    "category": "laptop",
+    "version": 1,
+    "title": "Laptop Standard Limited Warranty",
+    "clauses": [
+      {
+        "id": "1.1",
+        "heading": "Standard Coverage",
+        "text": "This warranty covers manufacturing and workmanship defects in the laptop during normal household use."
+      },
+      {
+        "id": "1.2",
+        "heading": "Component Coverage",
+        "text": "The motherboard and cooling fan carries a dedicated limited coverage period of 12 months from the purchase date."
+      },
+      {
+        "id": "1.3",
+        "heading": "Repair or Replacement",
+        "text": "At the manufacturer option, a verified defect will be repaired using genuine parts or replaced with an equivalent unit."
+      },
+      {
+        "id": "2.1",
+        "heading": "Water and Liquid Damage",
+        "text": "Damage caused by water, spills, rain, flooding, condensation, or high humidity is excluded from standard coverage."
+      },
+      {
+        "id": "2.2",
+        "heading": "Physical and Accidental Damage",
+        "text": "Cracks, dents, drops, broken glass, scratches, and accidental impacts are not covered under this policy."
+      },
+      {
+        "id": "2.3",
+        "heading": "Electrical and Power Surge",
+        "text": "Faults caused by voltage spikes, lightning, improper earthing, or power surges are excluded unless using a rated stabiliser."
+      },
+      {
+        "id": "2.4",
+        "heading": "Unauthorised Repair",
+        "text": "Opening, modifying, or repairing the product at a non-authorised workshop voids warranty coverage for the affected assembly."
+      },
+      {
+        "id": "2.5",
+        "heading": "Commercial Use and Consumables",
+        "text": "Commercial rental usage, cosmetic wear, cables, filters, bulbs, and disposable accessories are excluded."
+      },
+      {
+        "id": "3.1",
+        "heading": "Claim Procedure",
+        "text": "Raise a claim with the digital warranty record, invoice copy, fault description, and clear photos showing the serial label."
+      },
+      {
+        "id": "3.2",
+        "heading": "Inspection Window",
+        "text": "An authorised technician verifies the fault and serial number before the manufacturer makes the final coverage decision."
+      },
+      {
+        "id": "4.1",
+        "heading": "Duration and Renewal",
+        "text": "Coverage runs through the end of the expiry date in India time. Eligible units may purchase an extension plan within the listed window."
+      },
+      {
+        "id": "5.1",
+        "heading": "Registration Requirements",
+        "text": "The serial number must match the manufacturer label and be registered through an authorised retailer or approved upload."
+      }
+    ],
+    "exclusions": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4",
+      "2.5"
+    ],
+    "claimProcedure": "Submit your digital warranty, invoice photo, issue summary, and serial-label photo. An authorised service engineer inspects and the manufacturer decides.",
+    "active": true,
+    "generatedBy": "human"
+  },
+  {
+    "id": "pol-television",
+    "manufacturerId": "mfg-aster",
+    "category": "television",
+    "version": 1,
+    "title": "Television Standard Limited Warranty",
+    "clauses": [
+      {
+        "id": "1.1",
+        "heading": "Standard Coverage",
+        "text": "This warranty covers manufacturing and workmanship defects in the television during normal household use."
+      },
+      {
+        "id": "1.2",
+        "heading": "Component Coverage",
+        "text": "The LED backlight panel carries a dedicated limited coverage period of 24 months from the purchase date."
+      },
+      {
+        "id": "1.3",
+        "heading": "Repair or Replacement",
+        "text": "At the manufacturer option, a verified defect will be repaired using genuine parts or replaced with an equivalent unit."
+      },
+      {
+        "id": "2.1",
+        "heading": "Water and Liquid Damage",
+        "text": "Damage caused by water, spills, rain, flooding, condensation, or high humidity is excluded from standard coverage."
+      },
+      {
+        "id": "2.2",
+        "heading": "Physical and Accidental Damage",
+        "text": "Cracks, dents, drops, broken glass, scratches, and accidental impacts are not covered under this policy."
+      },
+      {
+        "id": "2.3",
+        "heading": "Electrical and Power Surge",
+        "text": "Faults caused by voltage spikes, lightning, improper earthing, or power surges are excluded unless using a rated stabiliser."
+      },
+      {
+        "id": "2.4",
+        "heading": "Unauthorised Repair",
+        "text": "Opening, modifying, or repairing the product at a non-authorised workshop voids warranty coverage for the affected assembly."
+      },
+      {
+        "id": "2.5",
+        "heading": "Commercial Use and Consumables",
+        "text": "Commercial rental usage, cosmetic wear, cables, filters, bulbs, and disposable accessories are excluded."
+      },
+      {
+        "id": "3.1",
+        "heading": "Claim Procedure",
+        "text": "Raise a claim with the digital warranty record, invoice copy, fault description, and clear photos showing the serial label."
+      },
+      {
+        "id": "3.2",
+        "heading": "Inspection Window",
+        "text": "An authorised technician verifies the fault and serial number before the manufacturer makes the final coverage decision."
+      },
+      {
+        "id": "4.1",
+        "heading": "Duration and Renewal",
+        "text": "Coverage runs through the end of the expiry date in India time. Eligible units may purchase an extension plan within the listed window."
+      },
+      {
+        "id": "5.1",
+        "heading": "Registration Requirements",
+        "text": "The serial number must match the manufacturer label and be registered through an authorised retailer or approved upload."
+      }
+    ],
+    "exclusions": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4",
+      "2.5"
+    ],
+    "claimProcedure": "Submit your digital warranty, invoice photo, issue summary, and serial-label photo. An authorised service engineer inspects and the manufacturer decides.",
+    "active": true,
+    "generatedBy": "human"
+  },
+  {
+    "id": "pol-refrigerator",
+    "manufacturerId": "mfg-aster",
+    "category": "refrigerator",
+    "version": 1,
+    "title": "Refrigerator Standard Limited Warranty",
+    "clauses": [
+      {
+        "id": "1.1",
+        "heading": "Standard Coverage",
+        "text": "This warranty covers manufacturing and workmanship defects in the refrigerator during normal household use."
+      },
+      {
+        "id": "1.2",
+        "heading": "Component Coverage",
+        "text": "The sealed compressor carries a dedicated limited coverage period of 60 months from the purchase date."
+      },
+      {
+        "id": "1.3",
+        "heading": "Repair or Replacement",
+        "text": "At the manufacturer option, a verified defect will be repaired using genuine parts or replaced with an equivalent unit."
+      },
+      {
+        "id": "2.1",
+        "heading": "Water and Liquid Damage",
+        "text": "Damage caused by water, spills, rain, flooding, condensation, or high humidity is excluded from standard coverage."
+      },
+      {
+        "id": "2.2",
+        "heading": "Physical and Accidental Damage",
+        "text": "Cracks, dents, drops, broken glass, scratches, and accidental impacts are not covered under this policy."
+      },
+      {
+        "id": "2.3",
+        "heading": "Electrical and Power Surge",
+        "text": "Faults caused by voltage spikes, lightning, improper earthing, or power surges are excluded unless using a rated stabiliser."
+      },
+      {
+        "id": "2.4",
+        "heading": "Unauthorised Repair",
+        "text": "Opening, modifying, or repairing the product at a non-authorised workshop voids warranty coverage for the affected assembly."
+      },
+      {
+        "id": "2.5",
+        "heading": "Commercial Use and Consumables",
+        "text": "Commercial rental usage, cosmetic wear, cables, filters, bulbs, and disposable accessories are excluded."
+      },
+      {
+        "id": "3.1",
+        "heading": "Claim Procedure",
+        "text": "Raise a claim with the digital warranty record, invoice copy, fault description, and clear photos showing the serial label."
+      },
+      {
+        "id": "3.2",
+        "heading": "Inspection Window",
+        "text": "An authorised technician verifies the fault and serial number before the manufacturer makes the final coverage decision."
+      },
+      {
+        "id": "4.1",
+        "heading": "Duration and Renewal",
+        "text": "Coverage runs through the end of the expiry date in India time. Eligible units may purchase an extension plan within the listed window."
+      },
+      {
+        "id": "5.1",
+        "heading": "Registration Requirements",
+        "text": "The serial number must match the manufacturer label and be registered through an authorised retailer or approved upload."
+      }
+    ],
+    "exclusions": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4",
+      "2.5"
+    ],
+    "claimProcedure": "Submit your digital warranty, invoice photo, issue summary, and serial-label photo. An authorised service engineer inspects and the manufacturer decides.",
+    "active": true,
+    "generatedBy": "human"
+  },
+  {
+    "id": "pol-washing_machine",
+    "manufacturerId": "mfg-aster",
+    "category": "washing_machine",
+    "version": 1,
+    "title": "Washing Machine Standard Limited Warranty",
+    "clauses": [
+      {
+        "id": "1.1",
+        "heading": "Standard Coverage",
+        "text": "This warranty covers manufacturing and workmanship defects in the washing machine during normal household use."
+      },
+      {
+        "id": "1.2",
+        "heading": "Component Coverage",
+        "text": "The inverter drive motor carries a dedicated limited coverage period of 60 months from the purchase date."
+      },
+      {
+        "id": "1.3",
+        "heading": "Repair or Replacement",
+        "text": "At the manufacturer option, a verified defect will be repaired using genuine parts or replaced with an equivalent unit."
+      },
+      {
+        "id": "2.1",
+        "heading": "Water and Liquid Damage",
+        "text": "Damage caused by water, spills, rain, flooding, condensation, or high humidity is excluded from standard coverage."
+      },
+      {
+        "id": "2.2",
+        "heading": "Physical and Accidental Damage",
+        "text": "Cracks, dents, drops, broken glass, scratches, and accidental impacts are not covered under this policy."
+      },
+      {
+        "id": "2.3",
+        "heading": "Electrical and Power Surge",
+        "text": "Faults caused by voltage spikes, lightning, improper earthing, or power surges are excluded unless using a rated stabiliser."
+      },
+      {
+        "id": "2.4",
+        "heading": "Unauthorised Repair",
+        "text": "Opening, modifying, or repairing the product at a non-authorised workshop voids warranty coverage for the affected assembly."
+      },
+      {
+        "id": "2.5",
+        "heading": "Commercial Use and Consumables",
+        "text": "Commercial rental usage, cosmetic wear, cables, filters, bulbs, and disposable accessories are excluded."
+      },
+      {
+        "id": "3.1",
+        "heading": "Claim Procedure",
+        "text": "Raise a claim with the digital warranty record, invoice copy, fault description, and clear photos showing the serial label."
+      },
+      {
+        "id": "3.2",
+        "heading": "Inspection Window",
+        "text": "An authorised technician verifies the fault and serial number before the manufacturer makes the final coverage decision."
+      },
+      {
+        "id": "4.1",
+        "heading": "Duration and Renewal",
+        "text": "Coverage runs through the end of the expiry date in India time. Eligible units may purchase an extension plan within the listed window."
+      },
+      {
+        "id": "5.1",
+        "heading": "Registration Requirements",
+        "text": "The serial number must match the manufacturer label and be registered through an authorised retailer or approved upload."
+      }
+    ],
+    "exclusions": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4",
+      "2.5"
+    ],
+    "claimProcedure": "Submit your digital warranty, invoice photo, issue summary, and serial-label photo. An authorised service engineer inspects and the manufacturer decides.",
+    "active": true,
+    "generatedBy": "human"
+  },
+  {
+    "id": "pol-air_conditioner",
+    "manufacturerId": "mfg-narmada",
+    "category": "air_conditioner",
+    "version": 1,
+    "title": "Air Conditioner Standard Limited Warranty",
+    "clauses": [
+      {
+        "id": "1.1",
+        "heading": "Standard Coverage",
+        "text": "This warranty covers manufacturing and workmanship defects in the air conditioner during normal household use."
+      },
+      {
+        "id": "1.2",
+        "heading": "Component Coverage",
+        "text": "The inverter compressor carries a dedicated limited coverage period of 60 months from the purchase date."
+      },
+      {
+        "id": "1.3",
+        "heading": "Repair or Replacement",
+        "text": "At the manufacturer option, a verified defect will be repaired using genuine parts or replaced with an equivalent unit."
+      },
+      {
+        "id": "2.1",
+        "heading": "Water and Liquid Damage",
+        "text": "Damage caused by water, spills, rain, flooding, condensation, or high humidity is excluded from standard coverage."
+      },
+      {
+        "id": "2.2",
+        "heading": "Physical and Accidental Damage",
+        "text": "Cracks, dents, drops, broken glass, scratches, and accidental impacts are not covered under this policy."
+      },
+      {
+        "id": "2.3",
+        "heading": "Electrical and Power Surge",
+        "text": "Faults caused by voltage spikes, lightning, improper earthing, or power surges are excluded unless using a rated stabiliser."
+      },
+      {
+        "id": "2.4",
+        "heading": "Unauthorised Repair",
+        "text": "Opening, modifying, or repairing the product at a non-authorised workshop voids warranty coverage for the affected assembly."
+      },
+      {
+        "id": "2.5",
+        "heading": "Commercial Use and Consumables",
+        "text": "Commercial rental usage, cosmetic wear, cables, filters, bulbs, and disposable accessories are excluded."
+      },
+      {
+        "id": "3.1",
+        "heading": "Claim Procedure",
+        "text": "Raise a claim with the digital warranty record, invoice copy, fault description, and clear photos showing the serial label."
+      },
+      {
+        "id": "3.2",
+        "heading": "Inspection Window",
+        "text": "An authorised technician verifies the fault and serial number before the manufacturer makes the final coverage decision."
+      },
+      {
+        "id": "4.1",
+        "heading": "Duration and Renewal",
+        "text": "Coverage runs through the end of the expiry date in India time. Eligible units may purchase an extension plan within the listed window."
+      },
+      {
+        "id": "5.1",
+        "heading": "Registration Requirements",
+        "text": "The serial number must match the manufacturer label and be registered through an authorised retailer or approved upload."
+      }
+    ],
+    "exclusions": [
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4",
+      "2.5"
+    ],
+    "claimProcedure": "Submit your digital warranty, invoice photo, issue summary, and serial-label photo. An authorised service engineer inspects and the manufacturer decides.",
+    "active": true,
+    "generatedBy": "human"
+  }
+]

@@ -22,8 +22,16 @@ void main() {
     final violations = <String>[];
     for (final entity in libDir.listSync(recursive: true)) {
       if (entity is! File || !entity.path.endsWith('.dart')) continue;
+      final isGeneratedFirebaseConfig =
+          entity.path.replaceAll('\\', '/').endsWith('lib/firebase_options.dart');
       final content = entity.readAsStringSync();
       for (final entry in forbiddenContentPatterns.entries) {
+        // FlutterFire's generated firebase_options.dart holds public Firebase
+        // client identifiers (enforced by Firestore rules), never Gemini keys.
+        if (isGeneratedFirebaseConfig &&
+            entry.key == 'Google/Gemini API key literal') {
+          continue;
+        }
         if (entry.value.hasMatch(content)) {
           violations.add('${entity.path}: ${entry.key}');
         }

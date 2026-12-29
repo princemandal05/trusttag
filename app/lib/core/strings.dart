@@ -119,6 +119,10 @@ class AppStrings {
   static const String invalidPhone = 'Enter a valid 10-digit Indian mobile number.';
   static const String invalidOtp = 'Enter the 6-digit demo code 123456.';
   static const String invalidEmail = 'Enter a valid work email address.';
+  static const String missingPassword = 'Enter your password.';
+  static const String signingIn = 'Signing in...';
+  static const String liveFirebaseNotice =
+      'Connected to live Firebase project trusttag-app';
   static const String authDemoNote =
       'No Aadhaar or government ID is collected. Demo OTP is 123456.';
 

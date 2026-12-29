@@ -1,0 +1,49 @@
+[
+  {
+    "id": "mfg-aster",
+    "brandName": "Aster",
+    "ownerUid": "seed-owner-mfg-aster",
+    "contactEmail": "support@aster-demo.trusttag.invalid",
+    "status": "verified",
+    "categories": [
+      "washing_machine",
+      "refrigerator",
+      "television"
+    ]
+  },
+  {
+    "id": "mfg-kovaitech",
+    "brandName": "KovaiTech",
+    "ownerUid": "seed-owner-mfg-kovaitech",
+    "contactEmail": "warranty@kovaitech-demo.trusttag.invalid",
+    "status": "verified",
+    "categories": [
+      "mobile_phone",
+      "laptop"
+    ]
+  },
+  {
+    "id": "mfg-narmada",
+    "brandName": "Narmada Appliances",
+    "ownerUid": "seed-owner-mfg-narmada",
+    "contactEmail": "care@narmada-demo.trusttag.invalid",
+    "status": "verified",
+    "categories": [
+      "air_conditioner",
+      "refrigerator",
+      "washing_machine"
+    ]
+  },
+  {
+    "id": "mfg-vayu",
+    "brandName": "Vayu Electronics",
+    "ownerUid": "seed-owner-mfg-vayu",
+    "contactEmail": "help@vayu-demo.trusttag.invalid",
+    "status": "verified",
+    "categories": [
+      "television",
+      "mobile_phone",
+      "air_conditioner"
+    ]
+  }
+]

@@ -1,8 +1,7 @@
 /**
  * TrustTag Cloud Functions entry point.
- * Phase 0 scaffold + reusable domain and Redis cache infrastructure.
+ * Exports all 24 callable endpoints, scheduled automation triggers, and shared infrastructure.
  */
-export const placeholderPhase0 = 'trusttag-functions-ready';
 
 export {
   CACHE_TTL,
@@ -312,3 +311,63 @@ export {
   measureApiLatency,
 } from './infra/latency_monitor.js';
 export type { LatencySummary } from './infra/latency_monitor.js';
+
+// Phase 1 Cloud Functions (Auth, Roles & Business Verification)
+export {
+  adminDecideBusiness,
+  linkPendingWarranties,
+  registerBusiness,
+} from './callable/auth.js';
+
+// Phase 2 Cloud Functions (Authorisation & Catalogue)
+export {
+  decideAuthorisation,
+  inviteRetailer,
+  requestAuthorisation,
+  upsertPlan,
+  upsertPolicy,
+  upsertProduct,
+} from './callable/catalogue.js';
+
+// Phase 3 Cloud Functions (Live Automated Warranty Issuance & Wallet)
+export {
+  addCustomerWarranty,
+  getWarrantyTerms,
+  issueWarranty,
+  listAuthorisedProducts,
+  verifyWarranty,
+} from './callable/warranties.js';
+
+// Document upload & signed read URLs (24/24 endpoints complete)
+export {
+  getDocumentUrl,
+  getUploadUrl,
+} from './callable/documents.js';
+
+// Phase 4 Scheduled Automation
+export {
+  dailyExpiryReminders,
+  dailyHousekeeping,
+} from './services/automation.js';
+
+// Phase 5 AI Assistant
+export { askAssistant } from './callable/assistant.js';
+
+// Phase 6 Claims & Claim Agent
+export {
+  startClaimDraft,
+  submitClaim,
+  updateClaimStatus,
+} from './callable/claims.js';
+
+// Phase 7 Renewals & Extensions
+export {
+  listEligiblePlans,
+  purchaseRenewal,
+} from './callable/renewals.js';
+
+// Phase 8 Privacy (DPDP)
+export {
+  deleteMyData,
+  exportMyData,
+} from './callable/privacy.js';

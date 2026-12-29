@@ -1,0 +1,25 @@
+# Free-tier Render Web Service blueprint for TrustTag's standalone HTTP API server
+# (works alongside Firebase Spark free plan without needing Cloud Functions billing).
+# Set secrets manually in the Render dashboard — NEVER commit real values here.
+services:
+  - type: web
+    name: trusttag-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: functions
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "8080"
+      - key: GCLOUD_PROJECT
+        value: trusttag-app
+      - key: CORS_ORIGIN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        sync: false

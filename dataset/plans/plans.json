@@ -1,0 +1,134 @@
+[
+  {
+    "id": "plan-mobile_phone-12",
+    "manufacturerId": "mfg-kovaitech",
+    "category": "mobile_phone",
+    "name": "Mobile Phone +12 Months Extension",
+    "addMonths": 12,
+    "pricePaise": 99900,
+    "windowDaysBeforeExpiry": 60,
+    "windowDaysAfterExpiry": 30,
+    "active": true
+  },
+  {
+    "id": "plan-mobile_phone-24",
+    "manufacturerId": "mfg-kovaitech",
+    "category": "mobile_phone",
+    "name": "Mobile Phone +24 Months Extended Care",
+    "addMonths": 24,
+    "pricePaise": 179900,
+    "windowDaysBeforeExpiry": 90,
+    "windowDaysAfterExpiry": 30,
+    "active": true
+  },
+  {
+    "id": "plan-laptop-12",
+    "manufacturerId": "mfg-kovaitech",
+    "category": "laptop",
+    "name": "Laptop +12 Months Extension",
+    "addMonths": 12,
+    "pricePaise": 129900,
+    "windowDaysBeforeExpiry": 60,
+    "windowDaysAfterExpiry": 30,
+    "active": true
+  },
+  {
+    "id": "plan-laptop-24",
+    "manufacturerId": "mfg-kovaitech",
+    "category": "laptop",
+    "name": "Laptop +24 Months Extended Care",
+    "addMonths": 24,
+    "pricePaise": 229900,
+    "windowDaysBeforeExpiry": 90,
+    "windowDaysAfterExpiry": 30,
+    "active": true
+  },
+  {
+    "id": "plan-television-12",
+    "manufacturerId": "mfg-aster",
+    "category": "television",
+    "name": "Television +12 Months Extension",
+    "addMonths": 12,
+    "pricePaise": 159900,
+    "windowDaysBeforeExpiry": 60,
+    "windowDaysAfterExpiry": 30,
+    "active": true
+  },
+  {
+    "id": "plan-television-24",
+    "manufacturerId": "mfg-aster",
+    "category": "television",
+    "name": "Television +24 Months Extended Care",
+    "addMonths": 24,
+    "pricePaise": 279900,
+    "windowDaysBeforeExpiry": 90,
+    "windowDaysAfterExpiry": 30,
+    "active": true
+  },
+  {
+    "id": "plan-refrigerator-12",
+    "manufacturerId": "mfg-aster",
+    "category": "refrigerator",
+    "name": "Refrigerator +12 Months Extension",
+    "addMonths": 12,
+    "pricePaise": 189900,
+    "windowDaysBeforeExpiry": 60,
+    "windowDaysAfterExpiry": 30,
+    "active": true
+  },
+  {
+    "id": "plan-refrigerator-24",
+    "manufacturerId": "mfg-aster",
+    "category": "refrigerator",
+    "name": "Refrigerator +24 Months Extended Care",
+    "addMonths": 24,
+    "pricePaise": 329900,
+    "windowDaysBeforeExpiry": 90,
+    "windowDaysAfterExpiry": 30,
+    "active": true
+  },
+  {
+    "id": "plan-washing_machine-12",
+    "manufacturerId": "mfg-aster",
+    "category": "washing_machine",
+    "name": "Washing Machine +12 Months Extension",
+    "addMonths": 12,
+    "pricePaise": 219900,
+    "windowDaysBeforeExpiry": 60,
+    "windowDaysAfterExpiry": 30,
+    "active": true
+  },
+  {
+    "id": "plan-washing_machine-24",
+    "manufacturerId": "mfg-aster",
+    "category": "washing_machine",
+    "name": "Washing Machine +24 Months Extended Care",
+    "addMonths": 24,
+    "pricePaise": 379900,
+    "windowDaysBeforeExpiry": 90,
+    "windowDaysAfterExpiry": 30,
+    "active": true
+  },
+  {
+    "id": "plan-air_conditioner-12",
+    "manufacturerId": "mfg-narmada",
+    "category": "air_conditioner",
+    "name": "Air Conditioner +12 Months Extension",
+    "addMonths": 12,
+    "pricePaise": 249900,
+    "windowDaysBeforeExpiry": 60,
+    "windowDaysAfterExpiry": 30,
+    "active": true
+  },
+  {
+    "id": "plan-air_conditioner-24",
+    "manufacturerId": "mfg-narmada",
+    "category": "air_conditioner",
+    "name": "Air Conditioner +24 Months Extended Care",
+    "addMonths": 24,
+    "pricePaise": 429900,
+    "windowDaysBeforeExpiry": 90,
+    "windowDaysAfterExpiry": 30,
+    "active": true
+  }
+]
