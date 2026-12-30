@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/cache/ttl_memory_cache.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/optimistic_action.dart';
+import '../firebase/auth_service.dart';
+import '../firebase/live_sync_controller.dart';
 import '../models/trusttag_models.dart';
 import 'mock_dataset.dart';
 
@@ -23,7 +25,10 @@ class MockAppState {
     required this.auditLogs,
     required this.notifications,
     required this.messagesByWarranty,
+    this.isLiveMode = false,
   });
+
+  final bool isLiveMode;
 
   final List<WarrantyRecord> warranties;
   final List<ProductRecord> products;
@@ -74,6 +79,7 @@ class MockAppState {
     List<AuditLogEntry>? auditLogs,
     List<NotificationItem>? notifications,
     Map<String, List<AssistantMessage>>? messagesByWarranty,
+    bool? isLiveMode,
   }) {
     return MockAppState(
       warranties: warranties ?? this.warranties,
@@ -87,6 +93,7 @@ class MockAppState {
       auditLogs: auditLogs ?? this.auditLogs,
       notifications: notifications ?? this.notifications,
       messagesByWarranty: messagesByWarranty ?? this.messagesByWarranty,
+      isLiveMode: isLiveMode ?? this.isLiveMode,
     );
   }
 }
@@ -510,16 +517,51 @@ class MockAppNotifier extends Notifier<MockAppState> {
     );
   }
 
+  /// Hydrates app state with role-scoped live Firestore records after sign-in.
+  void applyLiveSnapshot(LiveSyncSnapshot snapshot) {
+    state = state.copyWith(
+      warranties: snapshot.warranties ?? state.warranties,
+      products: snapshot.products ?? state.products,
+      authorisations: snapshot.authorisations ?? state.authorisations,
+      claims: snapshot.claims ?? state.claims,
+      workflowRuns: snapshot.workflowRuns ?? state.workflowRuns,
+      businesses: snapshot.businesses ?? state.businesses,
+      flags: snapshot.flags ?? state.flags,
+      auditLogs: snapshot.auditLogs ?? state.auditLogs,
+      notifications: snapshot.notifications ?? state.notifications,
+      isLiveMode: true,
+    );
+  }
+
+  /// Syncs live Firestore collections for [session] and switches `isLiveMode` on.
+  Future<void> syncLiveSession(AuthSession session) async {
+    final controller = ref.read(liveSyncControllerProvider);
+    final snapshot = await controller.fetchSnapshotForSession(session);
+    applyLiveSnapshot(snapshot);
+  }
+
+  /// Resets back to the local fallback dataset on sign-out.
+  void resetToLocalDefaults() {
+    state = build();
+  }
+
+  Future<void> _defaultRemoteCommit(Future<void> Function() call) async {
+    if (!state.isLiveMode || ref.read(activeAuthSessionProvider) == null) return;
+    await call();
+  }
+
   /// Optimistically marks one notification read; rolls back if [remoteCommit] fails.
   Future<bool> markNotificationReadOptimistic(
     String id, {
     Future<void> Function()? remoteCommit,
     void Function(Object error)? onError,
   }) {
+    final controller = ref.read(liveSyncControllerProvider);
     return runOptimistic<MockAppState>(
       previous: state,
       apply: () => markNotificationRead(id),
-      commit: remoteCommit ?? () async {},
+      commit: remoteCommit ??
+          () => _defaultRemoteCommit(() => controller.markNotificationRead(id)),
       rollback: (prev) => state = prev,
       onError: onError,
     );
@@ -561,10 +603,17 @@ class MockAppNotifier extends Notifier<MockAppState> {
     Future<void> Function()? remoteCommit,
     void Function(Object error)? onError,
   }) {
+    final controller = ref.read(liveSyncControllerProvider);
     return runOptimistic<MockAppState>(
       previous: state,
       apply: () => updateClaimStatus(claimId, status),
-      commit: remoteCommit ?? () async {},
+      commit: remoteCommit ??
+          () => _defaultRemoteCommit(
+                () => controller.updateClaimStatus(
+                  claimId: claimId,
+                  status: status,
+                ),
+              ),
       rollback: (prev) => state = prev,
       onError: onError,
     );
@@ -577,10 +626,17 @@ class MockAppNotifier extends Notifier<MockAppState> {
     Future<void> Function()? remoteCommit,
     void Function(Object error)? onError,
   }) {
+    final controller = ref.read(liveSyncControllerProvider);
     return runOptimistic<MockAppState>(
       previous: state,
       apply: () => decideAuthorisation(authId, status),
-      commit: remoteCommit ?? () async {},
+      commit: remoteCommit ??
+          () => _defaultRemoteCommit(
+                () => controller.decideAuthorisation(
+                  authId: authId,
+                  status: status,
+                ),
+              ),
       rollback: (prev) => state = prev,
       onError: onError,
     );
@@ -593,10 +649,19 @@ class MockAppNotifier extends Notifier<MockAppState> {
     Future<void> Function()? remoteCommit,
     void Function(Object error)? onError,
   }) {
+    final target = state.businesses.where((b) => b.id == businessId).firstOrNull;
+    final controller = ref.read(liveSyncControllerProvider);
     return runOptimistic<MockAppState>(
       previous: state,
       apply: () => decideBusiness(businessId, status),
-      commit: remoteCommit ?? () async {},
+      commit: remoteCommit ??
+          () => _defaultRemoteCommit(() async {
+                if (target == null) return;
+                await controller.decideBusiness(
+                  business: target,
+                  status: status,
+                );
+              }),
       rollback: (prev) => state = prev,
       onError: onError,
     );
@@ -857,6 +922,50 @@ class MockAppNotifier extends Notifier<MockAppState> {
       isUser: true,
       text: question.trim(),
     );
+
+    if (state.isLiveMode && ref.read(activeAuthSessionProvider) != null) {
+      final replyId = 'm-${existing.length + 2}';
+      state = state.copyWith(
+        messagesByWarranty: {
+          ...state.messagesByWarranty,
+          warranty.id: [...existing, userMsg],
+        },
+      );
+      ref
+          .read(liveSyncControllerProvider)
+          .askAssistant(
+            warranty: warranty,
+            question: question.trim(),
+            replyId: replyId,
+          )
+          .then((reply) {
+        final current = state.messagesByWarranty[warranty.id] ?? const [];
+        state = state.copyWith(
+          messagesByWarranty: {
+            ...state.messagesByWarranty,
+            warranty.id: [...current, reply],
+          },
+        );
+      }).catchError((Object _) {
+        final current = state.messagesByWarranty[warranty.id] ?? const [];
+        state = state.copyWith(
+          messagesByWarranty: {
+            ...state.messagesByWarranty,
+            warranty.id: [
+              ...current,
+              AssistantMessage(
+                id: replyId,
+                isUser: false,
+                refused: true,
+                text:
+                    'Could not reach the TrustTag AI assistant right now. Please check the API server and try again.',
+              ),
+            ],
+          },
+        );
+      });
+      return;
+    }
 
     final policy =
         MockDataset.policyById(warranty.policyId) ?? MockDataset.policies.first;

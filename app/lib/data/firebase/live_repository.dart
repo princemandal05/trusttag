@@ -229,6 +229,51 @@ class FirestoreMappers {
     );
   }
 
+  static ClaimRecord claimFromMap(String id, Map<String, Object?> data) {
+    final explanationMap =
+        (data['explanation'] as Map?)?.cast<String, Object?>() ?? const {};
+    final rawClauses = (explanationMap['clausesUsed'] as List?) ?? const [];
+    final clauses = rawClauses.whereType<Map>().map((c) {
+      final cm = c.cast<String, Object?>();
+      return PolicyClause(
+        id: (cm['clauseId'] ?? cm['id'] ?? '').toString(),
+        heading: (cm['heading'] ?? 'Policy Clause').toString(),
+        text: (cm['text'] ?? '').toString(),
+      );
+    }).toList();
+
+    return ClaimRecord(
+      id: id,
+      warrantyId: (data['warrantyId'] ?? '').toString(),
+      productLabel: (data['productLabel'] ?? data['warrantyId'] ?? '').toString(),
+      brand: (data['brand'] ?? data['manufacturerId'] ?? '').toString(),
+      description: (data['description'] ?? '').toString(),
+      status: parseClaimStatus(data['status']),
+      suggestedCategory: parseClaimCategory(data['aiCategory'] ?? data['suggestedCategory']),
+      needsHumanReview: data['needsHumanReview'] == true,
+      createdAt: parseDateTime(data['createdAt'] ?? data['at']),
+      explanation: ExplanationRecord(
+        id: (data['explanationId'] ?? id).toString(),
+        factsUsed: [
+          ExplanationFact(
+            key: 'status',
+            value: (data['status'] ?? 'submitted').toString(),
+          ),
+          ExplanationFact(
+            key: 'advisory_category',
+            value: (data['aiCategory'] ?? 'out_of_scope').toString(),
+          ),
+        ],
+        clausesUsed: clauses,
+        reasoningSteps: const [
+          'Advisory classification generated server-side; manufacturer decides final outcome.',
+        ],
+        advisory: true,
+        promptVersion: 'claim-draft.v1',
+      ),
+    );
+  }
+
   static WorkflowRun workflowRunFromMap(String id, Map<String, Object?> data) {
     final rawSteps = (data['steps'] as List?) ?? const [];
     final steps = rawSteps.whereType<Map>().map((entry) {
@@ -365,6 +410,56 @@ class LiveFirestoreRepository {
         .collection('notifications')
         .doc(notificationId)
         .update({'readAt': FieldValue.serverTimestamp()});
+  }
+
+  Future<List<ClaimRecord>> fetchCustomerClaims(String uid) async {
+    final snap = await _db
+        .collection('claims')
+        .where('customerUid', isEqualTo: uid)
+        .orderBy('createdAt', descending: true)
+        .limit(50)
+        .get();
+    return snap.docs
+        .map((d) => FirestoreMappers.claimFromMap(d.id, d.data()))
+        .toList();
+  }
+
+  Future<List<ClaimRecord>> fetchManufacturerClaims(String manufacturerId) async {
+    final snap = await _db
+        .collection('claims')
+        .where('manufacturerId', isEqualTo: manufacturerId)
+        .orderBy('createdAt', descending: true)
+        .limit(50)
+        .get();
+    return snap.docs
+        .map((d) => FirestoreMappers.claimFromMap(d.id, d.data()))
+        .toList();
+  }
+
+  Future<List<AuthorisationRecord>> fetchManufacturerAuthorisations(
+    String manufacturerId,
+  ) async {
+    final snap = await _db
+        .collection('authorisations')
+        .where('manufacturerId', isEqualTo: manufacturerId)
+        .limit(50)
+        .get();
+    return snap.docs
+        .map((d) => FirestoreMappers.authorisationFromMap(d.id, d.data()))
+        .toList();
+  }
+
+  Future<List<AuthorisationRecord>> fetchRetailerAuthorisations(
+    String retailerId,
+  ) async {
+    final snap = await _db
+        .collection('authorisations')
+        .where('retailerId', isEqualTo: retailerId)
+        .limit(50)
+        .get();
+    return snap.docs
+        .map((d) => FirestoreMappers.authorisationFromMap(d.id, d.data()))
+        .toList();
   }
 
   Future<List<WorkflowRun>> fetchWorkflowRuns({String? actorUid}) async {
