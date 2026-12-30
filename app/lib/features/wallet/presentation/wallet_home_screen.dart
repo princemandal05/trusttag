@@ -483,17 +483,26 @@ class _AddWarrantyDialogState extends ConsumerState<_AddWarrantyDialog> {
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
     final months = int.tryParse(_monthsController.text.trim()) ?? 12;
-    ref.read(mockAppProvider.notifier).addCustomerWarranty(
-          brand: _brandController.text,
-          model: _modelController.text,
-          category: 'air_conditioner',
-          serialNumber: _serialController.text,
-          purchaseOn: _dateController.text.trim(),
-          warrantyMonths: months,
-        );
-    Navigator.of(context).pop();
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(mockAppProvider.notifier).addCustomerWarrantyLive(
+            brand: _brandController.text,
+            model: _modelController.text,
+            category: 'air_conditioner',
+            serialNumber: _serialController.text,
+            purchaseOn: _dateController.text.trim(),
+            warrantyMonths: months,
+          );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+    } on Object catch (err) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text('Could not save warranty: $err')),
+      );
+    }
   }
 
   @override

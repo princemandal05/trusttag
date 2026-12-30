@@ -10,6 +10,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/glass_surface.dart';
+import '../../../data/firebase/auth_service.dart';
 import '../../../data/mock/mock_state.dart';
 
 /// Polished customer profile, notifications inbox, and DPDP privacy settings.
@@ -242,10 +243,13 @@ class ProfileScreen extends ConsumerWidget {
                     ListTile(
                       leading: const Icon(Icons.logout_outlined),
                       title: const Text(AppStrings.signOutAction),
-                      onTap: () {
+                      onTap: () async {
+                        await ref.read(trustTagAuthServiceProvider).signOut();
+                        ref.read(activeAuthSessionProvider.notifier).setSession(null);
                         ref
                             .read(stubAuthRoleProvider.notifier)
                             .setRole(UserRole.signedOut);
+                        if (!context.mounted) return;
                         context.go(AppRoutes.signIn);
                       },
                     ),
@@ -259,8 +263,19 @@ class ProfileScreen extends ConsumerWidget {
     );
   }
 
-  void _showExportDialog(BuildContext context, WidgetRef ref) {
-    final json = ref.read(mockAppProvider.notifier).buildDataExportJson();
+  Future<void> _showExportDialog(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.of(context);
+    String json;
+    try {
+      json = await ref.read(mockAppProvider.notifier).exportMyDataLive();
+    } on Object catch (err) {
+      if (!context.mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text('Could not export data: $err')),
+      );
+      return;
+    }
+    if (!context.mounted) return;
     final palette = context.palette;
     showDialog<void>(
       context: context,
@@ -321,12 +336,24 @@ class ProfileScreen extends ConsumerWidget {
             child: const Text(AppStrings.cancel),
           ),
           OutlinedButton(
-            onPressed: () {
-              ref.read(mockAppProvider.notifier).deletePersonalData();
-              Navigator.of(dialogContext).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text(AppStrings.deleteDoneMessage)),
-              );
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              try {
+                await ref
+                    .read(mockAppProvider.notifier)
+                    .deletePersonalDataLive();
+                if (!dialogContext.mounted) return;
+                Navigator.of(dialogContext).pop();
+                messenger.showSnackBar(
+                  const SnackBar(content: Text(AppStrings.deleteDoneMessage)),
+                );
+              } on Object catch (err) {
+                if (!dialogContext.mounted) return;
+                Navigator.of(dialogContext).pop();
+                messenger.showSnackBar(
+                  SnackBar(content: Text('Could not delete data: $err')),
+                );
+              }
             },
             style: OutlinedButton.styleFrom(
               foregroundColor: context.palette.danger,

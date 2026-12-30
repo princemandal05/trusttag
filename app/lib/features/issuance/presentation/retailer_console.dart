@@ -23,7 +23,7 @@ class RetailerConsole extends StatelessWidget {
   Widget build(BuildContext context) {
     return const RoleAdaptiveShell(
       title: AppStrings.retailerHomeTitle,
-      accountLabel: 'Metro Electronics â€¢ Verified',
+      accountLabel: 'Metro Electronics • Verified',
       destinations: [
         ShellDestination(
           label: AppStrings.navIssue,
@@ -70,32 +70,32 @@ class _IssueWarrantyTabState extends ConsumerState<_IssueWarrantyTab> {
     super.dispose();
   }
 
-  void _issue(ProductRecord product) {
-    final run = ref.read(mockAppProvider.notifier).issueWarranty(
-          customerPhone: _phoneController.text.trim(),
-          product: product,
-          rawSerial: _serialController.text.trim(),
-          purchaseOn: _dateController.text.trim(),
-        );
-    setState(() => _lastRun = run);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          run.outcome == 'success'
-              ? 'Warranty issued for ${product.brand} ${product.model}.'
-              : 'Issuance blocked â€” see workflow trace below.',
+  Future<void> _issue(ProductRecord product) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final run = await ref.read(mockAppProvider.notifier).issueWarrantyLive(
+            customerPhone: _phoneController.text.trim(),
+            product: product,
+            rawSerial: _serialController.text.trim(),
+            purchaseOn: _dateController.text.trim(),
+          );
+      if (!mounted) return;
+      setState(() => _lastRun = run);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            run.outcome == 'success'
+                ? 'Warranty issued for ${product.brand} ${product.model}.'
+                : 'Issuance blocked — see workflow trace below.',
+          ),
         ),
-      ),
-    );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          run.outcome == 'success'
-              ? 'Warranty issued for ${product.brand} ${product.model}.'
-              : 'Issuance blocked — see workflow trace below.',
-        ),
-      ),
-    );
+      );
+    } on Object catch (err) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text('Could not issue warranty: $err')),
+      );
+    }
   }
 
   @override

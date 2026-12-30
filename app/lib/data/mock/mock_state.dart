@@ -545,6 +545,223 @@ class MockAppNotifier extends Notifier<MockAppState> {
     state = build();
   }
 
+  bool get _hasLiveSession =>
+      state.isLiveMode && ref.read(activeAuthSessionProvider) != null;
+
+  Future<void> _refreshIfLive() async {
+    final session = ref.read(activeAuthSessionProvider);
+    if (session != null && state.isLiveMode) {
+      await syncLiveSession(session);
+    }
+  }
+
+  /// Adds a customer warranty via `/api/addCustomerWarranty` when live.
+  Future<void> addCustomerWarrantyLive({
+    required String brand,
+    required String model,
+    required String category,
+    required String serialNumber,
+    required String purchaseOn,
+    required int warrantyMonths,
+  }) async {
+    if (!_hasLiveSession) {
+      addCustomerWarranty(
+        brand: brand,
+        model: model,
+        category: category,
+        serialNumber: serialNumber,
+        purchaseOn: purchaseOn,
+        warrantyMonths: warrantyMonths,
+      );
+      return;
+    }
+    await ref.read(liveSyncControllerProvider).addCustomerWarranty(
+          brand: brand.trim(),
+          model: model.trim(),
+          serialNumber: serialNumber.trim(),
+          purchaseOn: purchaseOn.trim(),
+          warrantyMonths: warrantyMonths,
+        );
+    await _refreshIfLive();
+  }
+
+  /// Purchases a test-mode renewal via `/api/purchaseRenewal` when live.
+  Future<void> renewWarrantyLive({
+    required String warrantyId,
+    required RenewalPlan plan,
+  }) async {
+    if (!_hasLiveSession) {
+      renewWarranty(warrantyId: warrantyId, plan: plan);
+      return;
+    }
+    final requestId =
+        'ren-$warrantyId-${plan.planId}-${DateTime.now().millisecondsSinceEpoch}';
+    await ref.read(liveSyncControllerProvider).purchaseRenewal(
+          requestId: requestId,
+          warrantyId: warrantyId,
+          planId: plan.planId,
+          testPaymentToken: 'test-token-ok',
+        );
+    await _refreshIfLive();
+  }
+
+  /// Issues a warranty through `/api/issueWarranty` when live (9-step workflow).
+  Future<WorkflowRun> issueWarrantyLive({
+    required String customerPhone,
+    required ProductRecord product,
+    required String rawSerial,
+    required String purchaseOn,
+  }) async {
+    if (!_hasLiveSession) {
+      return issueWarranty(
+        customerPhone: customerPhone,
+        product: product,
+        rawSerial: rawSerial,
+        purchaseOn: purchaseOn,
+      );
+    }
+    final idempotencyKey =
+        'iss-${product.productId}-${DateTime.now().millisecondsSinceEpoch}';
+    final res = await ref.read(liveSyncControllerProvider).issueWarranty(
+          customerPhone: customerPhone.trim(),
+          productId: product.productId,
+          serialNumber: rawSerial.trim(),
+          purchaseOn: purchaseOn.trim(),
+          idempotencyKey: idempotencyKey,
+        );
+    await _refreshIfLive();
+
+    final rawSteps = (res['steps'] as List?) ?? const [];
+    final now = DateTime.now().toUtc();
+    return WorkflowRun(
+      id: (res['workflowRunId'] ?? res['warrantyId'] ?? idempotencyKey)
+          .toString(),
+      type: 'issue_warranty',
+      subjectLabel: '${product.brand} ${product.model} ($rawSerial)',
+      outcome: (res['outcome'] ?? 'success').toString(),
+      startedAt: now,
+      steps: [
+        for (final step in rawSteps.whereType<Map>())
+          WorkflowStep(
+            name: (step['name'] ?? 'step').toString(),
+            status: step['status'] == 'failed'
+                ? WorkflowStepStatus.failed
+                : step['status'] == 'skipped'
+                    ? WorkflowStepStatus.skipped
+                    : WorkflowStepStatus.ok,
+            detail: (step['detail'] ?? '').toString(),
+            at: now,
+          ),
+      ],
+    );
+  }
+
+  /// Creates an advisory claim draft via `/api/startClaimDraft` when live.
+  /// Returns `(draft, serverDraftId, confirmationToken)` for explicit submit.
+  Future<({ClaimRecord draft, String? draftId, String? confirmationToken})>
+      startClaimDraftLive({
+    required WarrantyRecord warranty,
+    required String description,
+  }) async {
+    if (!_hasLiveSession) {
+      return (
+        draft: buildClaimDraft(warranty: warranty, description: description),
+        draftId: null,
+        confirmationToken: null,
+      );
+    }
+    final res = await ref.read(liveSyncControllerProvider).startClaimDraft(
+          warrantyId: warranty.id,
+          description: description.trim(),
+        );
+    final rawClauses = (res['matchedClauses'] as List?) ?? const [];
+    final clauses = rawClauses.whereType<Map>().map((c) {
+      final cm = c.cast<String, Object?>();
+      return PolicyClause(
+        id: (cm['id'] ?? '').toString(),
+        heading: (cm['heading'] ?? 'Policy Clause').toString(),
+        text: (cm['text'] ?? '').toString(),
+      );
+    }).toList();
+    final category = switch (res['suggestedCategory']) {
+      'manufacturing_defect' => ClaimCategory.manufacturingDefect,
+      'accidental_damage' => ClaimCategory.accidentalDamage,
+      'installation_issue' => ClaimCategory.installationIssue,
+      'wear_and_tear' => ClaimCategory.wearAndTear,
+      _ => ClaimCategory.outOfScope,
+    };
+    final draftId = res['draftId']?.toString();
+    final confirmationToken = res['confirmationToken']?.toString();
+
+    return (
+      draft: ClaimRecord(
+        id: draftId ?? 'draft-live',
+        warrantyId: warranty.id,
+        productLabel: '${warranty.brand} ${warranty.model}',
+        brand: warranty.brand,
+        description: description.trim(),
+        status: ClaimStatus.submitted,
+        suggestedCategory: category,
+        needsHumanReview: res['needsHumanReview'] == true,
+        createdAt: DateTime.now().toUtc(),
+        explanation: ExplanationRecord(
+          id: (res['explanationId'] ?? draftId ?? 'exp-live').toString(),
+          factsUsed: [
+            ExplanationFact(key: 'warranty_id', value: warranty.id),
+            ExplanationFact(
+              key: 'suggested_category',
+              value: (res['suggestedCategory'] ?? 'out_of_scope').toString(),
+            ),
+          ],
+          clausesUsed: clauses,
+          reasoningSteps: const [
+            'Draft generated live on server; advisory only.',
+            'Requires explicit user confirmation token to submit.',
+          ],
+          advisory: true,
+          promptVersion: 'claim-draft.v1',
+        ),
+      ),
+      draftId: draftId,
+      confirmationToken: confirmationToken,
+    );
+  }
+
+  /// Submits a confirmed claim draft via `/api/submitClaim` when live.
+  Future<String> submitClaimLive({
+    required ClaimRecord draft,
+    String? draftId,
+    String? confirmationToken,
+  }) async {
+    if (!_hasLiveSession || draftId == null || confirmationToken == null) {
+      submitClaim(draft);
+      return draft.id;
+    }
+    final res = await ref.read(liveSyncControllerProvider).submitClaim(
+          draftId: draftId,
+          confirmationToken: confirmationToken,
+        );
+    await _refreshIfLive();
+    return (res['claimId'] ?? draft.id).toString();
+  }
+
+  /// Exports customer data via `/api/exportMyData` when live (DPDP).
+  Future<String> exportMyDataLive() async {
+    if (!_hasLiveSession) return buildDataExportJson();
+    final res = await ref.read(liveSyncControllerProvider).exportMyData();
+    return const JsonEncoder.withIndent('  ').convert(res['data'] ?? res);
+  }
+
+  /// Deletes & anonymises customer data via `/api/deleteMyData` when live (DPDP).
+  Future<void> deletePersonalDataLive() async {
+    if (!_hasLiveSession) {
+      deletePersonalData();
+      return;
+    }
+    await ref.read(liveSyncControllerProvider).deleteMyData();
+    resetToLocalDefaults();
+  }
+
   Future<void> _defaultRemoteCommit(Future<void> Function() call) async {
     if (!state.isLiveMode || ref.read(activeAuthSessionProvider) == null) return;
     await call();

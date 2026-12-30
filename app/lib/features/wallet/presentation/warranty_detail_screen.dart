@@ -173,20 +173,31 @@ class WarrantyDetailScreen extends ConsumerWidget {
                               ),
                             ),
                             FilledButton(
-                              onPressed: () {
-                                ref
-                                    .read(mockAppProvider.notifier)
-                                    .renewWarranty(
-                                      warrantyId: warranty.id,
-                                      plan: plan,
-                                    );
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      AppStrings.renewSuccessMessage,
+                              onPressed: () async {
+                                final messenger = ScaffoldMessenger.of(context);
+                                try {
+                                  await ref
+                                      .read(mockAppProvider.notifier)
+                                      .renewWarrantyLive(
+                                        warrantyId: warranty.id,
+                                        plan: plan,
+                                      );
+                                  if (!context.mounted) return;
+                                  messenger.showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        AppStrings.renewSuccessMessage,
+                                      ),
                                     ),
-                                  ),
-                                );
+                                  );
+                                } on Object catch (err) {
+                                  if (!context.mounted) return;
+                                  messenger.showSnackBar(
+                                    SnackBar(
+                                      content: Text('Renewal failed: $err'),
+                                    ),
+                                  );
+                                }
                               },
                               child: const Text(AppStrings.renewAction),
                             ),

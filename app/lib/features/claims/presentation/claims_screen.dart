@@ -23,6 +23,8 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
   final _descController = TextEditingController();
   String? _selectedWarrantyId;
   ClaimRecord? _draft;
+  String? _serverDraftId;
+  String? _confirmationToken;
 
   @override
   void dispose() {
@@ -30,28 +32,55 @@ class _ClaimsScreenState extends ConsumerState<ClaimsScreen> {
     super.dispose();
   }
 
-  void _buildDraft(WarrantyRecord warranty) {
+  Future<void> _buildDraft(WarrantyRecord warranty) async {
     final desc = _descController.text.trim();
     if (desc.isEmpty) return;
-    setState(() {
-      _draft = ref.read(mockAppProvider.notifier).buildClaimDraft(
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final result = await ref.read(mockAppProvider.notifier).startClaimDraftLive(
             warranty: warranty,
             description: desc,
           );
-    });
+      if (!mounted) return;
+      setState(() {
+        _draft = result.draft;
+        _serverDraftId = result.draftId;
+        _confirmationToken = result.confirmationToken;
+      });
+    } on Object catch (err) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text('Could not draft claim: $err')),
+      );
+    }
   }
 
-  void _submitDraft() {
+  Future<void> _submitDraft() async {
     final draft = _draft;
     if (draft == null) return;
-    ref.read(mockAppProvider.notifier).submitClaim(draft);
-    setState(() {
-      _draft = null;
-      _descController.clear();
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Claim ${draft.id} submitted to ${draft.brand}.')),
-    );
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final claimId = await ref.read(mockAppProvider.notifier).submitClaimLive(
+            draft: draft,
+            draftId: _serverDraftId,
+            confirmationToken: _confirmationToken,
+          );
+      if (!mounted) return;
+      setState(() {
+        _draft = null;
+        _serverDraftId = null;
+        _confirmationToken = null;
+        _descController.clear();
+      });
+      messenger.showSnackBar(
+        SnackBar(content: Text('Claim $claimId submitted to ${draft.brand}.')),
+      );
+    } on Object catch (err) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(content: Text('Could not submit claim: $err')),
+      );
+    }
   }
 
   TrustStatus _chipStatus(ClaimStatus status) {

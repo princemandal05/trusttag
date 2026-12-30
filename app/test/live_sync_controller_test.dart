@@ -263,4 +263,56 @@ void main() {
     expect(reply.explanation?.id, 'exp-live-1');
     expect(reply.refused, isFalse);
   });
+
+  test('delegates warranty, renewal, claim draft/submit, and DPDP privacy calls to HTTP API', () async {
+    final seen = <http.Request>[];
+    final controller = LiveSyncController(
+      apiClient: buildClient(seen),
+      repository: _FakeLiveRepo(),
+    );
+
+    await controller.addCustomerWarranty(
+      brand: 'Aster',
+      model: 'AirCool 1.5T',
+      serialNumber: 'AC-901244',
+      purchaseOn: '2026-12-01',
+      warrantyMonths: 12,
+    );
+    await controller.issueWarranty(
+      customerPhone: '+919000000002',
+      productId: 'prod-1',
+      serialNumber: 'AS-654321',
+      purchaseOn: '2026-12-20',
+      idempotencyKey: 'iss-1',
+    );
+    await controller.purchaseRenewal(
+      requestId: 'ren-1',
+      warrantyId: 'wt-1',
+      planId: 'plan-1',
+      testPaymentToken: 'test-token-ok',
+    );
+    await controller.startClaimDraft(
+      warrantyId: 'wt-1',
+      description: 'Motor stopped working during wash cycle.',
+    );
+    await controller.submitClaim(
+      draftId: 'draft-1',
+      confirmationToken: 'tok-confirm-123456',
+    );
+    await controller.exportMyData();
+    await controller.deleteMyData();
+
+    expect(seen.map((r) => r.url.path), [
+      '/api/addCustomerWarranty',
+      '/api/issueWarranty',
+      '/api/purchaseRenewal',
+      '/api/startClaimDraft',
+      '/api/submitClaim',
+      '/api/exportMyData',
+      '/api/deleteMyData',
+    ]);
+    expect(seen[1].headers['idempotency-key'], 'iss-1');
+    expect(seen[2].headers['idempotency-key'], 'ren-1');
+    expect(jsonDecode(seen[6].body), {'confirm': true});
+  });
 }

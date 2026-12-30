@@ -263,6 +263,26 @@ class LiveSyncController {
     );
   }
 
+  Future<Map<String, dynamic>> startClaimDraft({
+    required String warrantyId,
+    required String description,
+  }) {
+    return apiClient.startClaimDraft(
+      warrantyId: warrantyId,
+      description: description,
+    );
+  }
+
+  Future<Map<String, dynamic>> submitClaim({
+    required String draftId,
+    required String confirmationToken,
+  }) {
+    return apiClient.submitClaim(
+      draftId: draftId,
+      confirmationToken: confirmationToken,
+    );
+  }
+
   Future<Map<String, dynamic>> exportMyData() => apiClient.exportMyData();
   Future<Map<String, dynamic>> deleteMyData() => apiClient.deleteMyData();
 }
